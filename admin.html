@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Voucher · Batam Craft</title>
+<style>
+:root{--red:#e0403c;--ink:#14202b;--sun:#ffc83d}
+*{box-sizing:border-box}body{margin:0;font:600 15px/1.45 system-ui,sans-serif;background:#fff8ec;color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:18px}
+h1{font-size:24px;color:var(--red);margin:0 0 4px}
+.card{background:#fff;border:2px solid #eadfca;border-radius:16px;padding:14px;margin-top:14px}
+button{font:800 15px system-ui,sans-serif;border:0;border-radius:12px;min-height:42px;padding:0 14px;cursor:pointer;background:var(--sun);color:var(--ink)}
+button.go{background:var(--red);color:#fff}button:disabled{opacity:.5}
+select,input{font:600 15px system-ui,sans-serif;padding:9px 10px;border:2px solid #cfdbe4;border-radius:10px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>label{flex:1;min-width:140px;font-size:13px}
+.codes{font:700 18px ui-monospace,monospace;background:#14202b;color:#fff;border-radius:12px;padding:12px;white-space:pre-wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #eee;text-align:left}
+.used{color:#888}.ok{color:#1f9a55}.small{font-size:13px;color:#4a5d6e}
+</style>
+</head>
+<body>
+<main>
+<h1>Admin Voucher Batam Craft</h1>
+<div class="small">Buat kode sekali pakai untuk pembeli paket gonggong di Lynk. Satu pesanan = satu kode.</div>
+<div class="card" id="auth"><button id="in" class="go" type="button">Masuk dengan Google</button> <span id="who" class="small"></span></div>
+<div class="card" id="gen" hidden>
+  <div class="row">
+    <label>Paket<select id="pkg"></select></label>
+    <label>Jumlah kode<input id="n" type="number" min="1" max="20" value="1"></label>
+  </div>
+  <div class="row" style="margin-top:8px"><label>Catatan pesanan (opsional, mis. nomor order Lynk)<input id="note" maxlength="60"></label></div>
+  <div style="margin-top:10px"><button id="mk" class="go" type="button">Buat kode</button> <button id="cp" type="button" hidden>Salin pesan untuk pembeli</button></div>
+  <div id="out" class="codes" hidden></div>
+</div>
+<div class="card" id="list" hidden><b>50 kode terakhir</b> <button id="rf" type="button" style="min-height:32px;font-size:13px">Muat ulang</button><table><thead><tr><th>Kode</th><th>🐚</th><th>Status</th><th>Catatan</th></tr></thead><tbody id="tb"></tbody></table></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({ apiKey: 'AIzaSyCyJQSz27DYqe8pkt_XEpRqMfvb6QT6kLU', authDomain: 'batam-craft.firebaseapp.com', projectId: 'batam-craft', storageBucket: 'batam-craft.firebasestorage.app', messagingSenderId: '100591326623', appId: '1:100591326623:web:861bed3250228eb2cf99aa' });
+const db = firebase.firestore(), $ = id => document.getElementById(id);
+const PKG = [[100, 5000], [220, 10000], [600, 25000], [1300, 50000], [2800, 100000]];
+PKG.forEach(([g, rp]) => { const o = document.createElement('option'); o.value = g; o.textContent = g + ' gonggong · Rp' + rp.toLocaleString('id-ID'); $('pkg').appendChild(o); });
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => { const a = new Uint32Array(8); crypto.getRandomValues(a); return 'BC' + [...a].map(x => ABC[x % ABC.length]).join(''); };
+const fmt = c => c.slice(0, 2) + '-' + c.slice(2, 6) + '-' + c.slice(6);
+let last = [];
+$('in').onclick = () => firebase.auth().currentUser ? firebase.auth().signOut() : firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+firebase.auth().onAuthStateChanged(u => { $('in').textContent = u ? 'Keluar' : 'Masuk dengan Google'; $('who').textContent = u ? u.email : ''; $('gen').hidden = $('list').hidden = !u; if (u) load(); });
+$('mk').onclick = async () => { const g = +$('pkg').value, n = Math.min(20, Math.max(1, +$('n').value || 1)), note = $('note').value.trim().slice(0, 60); $('mk').disabled = true; last = [];
+  try { const b = db.batch(); for (let i = 0; i < n; i++) { const c = newCode(); last.push(c); b.set(db.collection('vouchers').doc(c), { g, used: false, by: null, note, created: firebase.firestore.FieldValue.serverTimestamp() }); }
+    await b.commit(); $('out').hidden = false; $('out').textContent = last.map(fmt).join('\n'); $('cp').hidden = false; load(); }
+  catch (e) { $('out').hidden = false; $('out').textContent = 'Gagal: ' + (e.code === 'permission-denied' ? 'akun ini bukan admin.' : e.message); }
+  $('mk').disabled = false; };
+$('cp').onclick = () => { const g = +$('pkg').value, txt = 'Terima kasih sudah top up Batam Craft! 🐚\nKode voucher kamu (' + g + ' gonggong):\n' + last.map(fmt).join('\n') + '\n\nCara pakai: buka kenalbatam.github.io/batamcraft di Chrome → Masuk Google → 🛒 Toko → Top Up → ketik kodenya → Tukar.\nKode hanya bisa dipakai 1 kali.';
+  navigator.clipboard.writeText(txt).then(() => { $('cp').textContent = 'Tersalin ✔'; setTimeout(() => $('cp').textContent = 'Salin pesan untuk pembeli', 1500); }); };
+$('rf').onclick = load;
+async function load() { try { const q = await db.collection('vouchers').orderBy('created', 'desc').limit(50).get(); $('tb').innerHTML = '';
+  q.forEach(d => { const v = d.data(), tr = document.createElement('tr'); for (const t of [fmt(d.id), v.g, v.used ? 'terpakai' : 'belum dipakai', v.note || '']) { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); } tr.className = v.used ? 'used' : 'ok'; $('tb').appendChild(tr); }); }
+  catch (e) { $('tb').innerHTML = '<tr><td colspan="4">Tidak bisa memuat (bukan akun admin?)</td></tr>'; } }
+</script>
+</body>
+</html>

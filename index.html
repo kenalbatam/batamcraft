@@ -132,6 +132,7 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 #fuel .fg{height:10px;border-radius:6px;background:#ffffff33;overflow:hidden}#fbar{height:100%;width:100%;border-radius:6px}
 #fuel .fb{display:flex;flex-direction:column;gap:5px}#fuel .fb button{min-height:36px;font-size:13px;background:var(--sun);color:#14202b;padding:0 8px}#fuel #fisi{background:#3cb371;color:#fff}
 
+.loginb{width:100%;min-height:42px;margin-top:8px;background:#fff;color:#14202b;border:2px solid #cfdbe4!important;font-size:14px}
 </style>
 </head>
 <body>
@@ -145,6 +146,7 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
   </div>
   <input id="nm" maxlength="16" placeholder="Nama pemain (mis. Andi Batam)" autocomplete="off">
   <button id="go" type="button" disabled>MAIN!</button>
+  <button id="login" type="button" class="loginb">🔐 Masuk Google (simpan progres)</button>
   <div id="status">Memuat…</div>
   <ul>
     <li>Gonggong muncul di kawasan baru <b>tiap 10 menit</b> dan bertahan <b>30 menit</b>. Lihat <b>🗺 Peta</b>, siapa cepat dia dapat!</li>
@@ -815,10 +817,11 @@ function renderShop() { const box = $('shopl'); box.innerHTML = ''; $('shopc').t
     for (const k in KITS) box.appendChild(shopRow('🏠 ' + KITS[k].n, 'Langsung berdiri di depanmu. Punya: ' + (S.kitsOwned[k] || 0), [['Beli ' + KITS[k].price + ' 🐚', () => { if (pay(KITS[k].price, KITS[k].n)) { S.kitsOwned[k] = (S.kitsOwned[k] || 0) + 1; save(); renderShop(); } }, 'go']]));
     const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Material dipakai di mode 🧱 Bangun. Blok yang kamu hancurkan kembali ke tas.'; box.appendChild(p); }
   if (shopTab === 'topup') {
-    const p = document.createElement('p'); p.className = 'small'; p.textContent = PAY.ready ? 'Pilih paket. Gonggong masuk ke akunmu setelah pembayaran berhasil.' : 'Top up sedang disiapkan. Untuk sekarang, kumpulkan gonggong di kawasan yang ditandai di 🗺 Peta.'; box.appendChild(p);
-    for (const [g, bonus, price] of TOPUP) box.appendChild(shopRow(g + (bonus ? ' + ' + bonus + ' bonus' : '') + ' 🐚', rp(price), [[PAY.ready ? 'Beli' : 'Segera', PAY.ready ? () => PAY.buy(g + bonus, price) : null, 'go']]));
+    const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Cara top up: 1) beli paket gonggong di Lynk Kenal Batam, 2) kamu dapat kode voucher, 3) masuk dengan Google lalu ketik kodenya di bawah.'; box.appendChild(p);
+    const lb = document.createElement('button'); lb.type = 'button'; lb.id = 'login2'; lb.className = 'loginb'; lb.onclick = login; box.appendChild(lb); authUI();
+    for (const [g, bonus, price] of TOPUP) box.appendChild(shopRow(g + (bonus ? ' + ' + bonus + ' bonus' : '') + ' 🐚', rp(price), [[LYNK_URL ? 'Beli di Lynk' : 'Segera', LYNK_URL ? () => PAY.buy(g + bonus, price) : null, 'go']]));
     const v = document.createElement('div'); v.className = 'srow'; const inp = document.createElement('input'); inp.placeholder = 'Kode voucher'; inp.maxLength = 20; inp.id = 'vcode'; const vb = document.createElement('button'); vb.type = 'button'; vb.textContent = 'Tukar';
-    vb.onclick = () => PAY.ready ? PAY.redeem(inp.value.trim()) : flash('Penukaran voucher aktif setelah login tersedia.'); v.append(inp, vb); box.appendChild(v); } }
+    vb.onclick = () => PAY.ready ? PAY.redeem(inp.value.trim()) : flash('Sedang menyiapkan, coba sebentar lagi.'); v.append(inp, vb); box.appendChild(v); } }
 $('shopb').onclick = () => { renderShop(); $('shop').style.display = 'flex'; };
 document.querySelectorAll('#stabs button').forEach(b => b.onclick = () => { shopTab = b.dataset.t; renderShop(); });
 /* Pembayaran & login: diisi setelah akun Firebase dan penyedia pembayaran siap (lihat README). */
@@ -967,7 +970,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (S.started) {
     let mx = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0), mz = joy.z + ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0); const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     if (RIDE.veh) stepVehicle(dt, mx, mz); else if (!RIDE.bus) stepWalk(dt, mx, mz);
-    fuelTick(dt);
+    fuelTick(dt); cloudTick(dt);
     if (RIDE.veh) { let d = RIDE.veh.h + Math.PI - P.yaw; d = ((d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; if (!look) P.yaw += d * Math.min(1, dt * 2.5); }
     if (player) { player.visible = !RIDE.bus; player.position.set(P.x, RIDE.veh ? RIDE.veh.y + (VEH[RIDE.veh.type].land ? .5 : .6) : P.y - (P.y < SEA + .2 && !solid(P.x, P.y - .2, P.z) ? .8 : 0), P.z);
       const spd = RIDE.veh ? 0 : Math.hypot(P.vx, P.vz), u = player.userData; if (RIDE.veh) player.rotation.y = RIDE.veh.h; else if (spd > .3) player.rotation.y = Math.atan2(P.vx, P.vz);
@@ -990,6 +993,44 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   renderer.render(scene, camera); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 /* Main bareng: pemain bot di atas akan diganti pemain asli setelah server (Firebase) disambungkan. */
+/* ---------- akun Google, simpan progres, voucher top up ---------- */
+const FB_CFG = { apiKey: 'AIzaSyCyJQSz27DYqe8pkt_XEpRqMfvb6QT6kLU', authDomain: 'batam-craft.firebaseapp.com', projectId: 'batam-craft', storageBucket: 'batam-craft.firebasestorage.app', messagingSenderId: '100591326623', appId: '1:100591326623:web:861bed3250228eb2cf99aa' };
+const LYNK_URL = ''; // isi link produk gonggong di Lynk, misalnya 'https://lynk.id/namaakun'
+const FBV = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const CLOUD = { user: null, db: null, last: '', timer: 0, ready: false };
+const inApp = /TikTok|musical_ly|Bytedance|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
+const loadJS = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const snap = () => ({ name: S.name || '', coins: Math.max(0, Math.floor(S.coins)), owned: S.owned, inv: S.inv, kits: S.kitsOwned, fuel: S.fuel, quiz: S.quiz });
+function applyCloud(d) { S.coins = d.coins ?? S.coins; S.owned = d.owned || S.owned; S.inv = d.inv || S.inv; S.kitsOwned = d.kits || S.kitsOwned; S.fuel = d.fuel || S.fuel; S.quiz = d.quiz || S.quiz;
+  if (d.name && !S.started) $('nm').value = d.name; store.set('fuel', S.fuel); save(); refreshBar(); }
+function authUI() { const u = CLOUD.user, t = u ? '☁️ ' + (u.displayName || 'Akun Google').split(' ')[0] + ' · tersimpan' : '🔐 Masuk Google (simpan progres)';
+  for (const id of ['login', 'login2']) { const b = $(id); if (b) { b.textContent = id === 'login2' && u ? '☁️ Keluar dari ' + (u.displayName || 'akun').split(' ')[0] : t; } } }
+async function cloudInit() { try { await loadJS(FBV + 'firebase-app-compat.js'); await loadJS(FBV + 'firebase-auth-compat.js'); await loadJS(FBV + 'firebase-firestore-compat.js'); } catch (e) { return; }
+  firebase.initializeApp(FB_CFG); CLOUD.db = firebase.firestore(); CLOUD.ready = true; PAY.ready = true;
+  firebase.auth().onAuthStateChanged(async u => { CLOUD.user = u; authUI(); if (!u) return;
+    try { const ref = CLOUD.db.collection('users').doc(u.uid), d = await ref.get();
+      if (d.exists) { applyCloud(d.data()); flash('☁️ Progres dimuat dari akunmu.'); } else { await ref.set({ ...snap(), created: firebase.firestore.FieldValue.serverTimestamp(), updated: firebase.firestore.FieldValue.serverTimestamp() }); flash('☁️ Akun tersambung. Progresmu sekarang tersimpan.'); }
+      CLOUD.last = JSON.stringify(snap()); } catch (e) { flash('Gagal memuat akun. Coba lagi nanti.'); } }); }
+async function login() { if (!CLOUD.ready) { flash('Sedang menyiapkan login, tunggu sebentar…'); return; }
+  if (CLOUD.user) { if (confirmOut()) await firebase.auth().signOut(); return; }
+  if (inApp) { flash('Login Google tidak bisa dari browser TikTok/IG. Buka game ini di Chrome dulu ya (menu ⋯ → Buka di browser).', 6); return; }
+  try { await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); } catch (e) { if (e && e.code === 'auth/popup-blocked') await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); else if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') flash('Login gagal: ' + (e.code || 'coba lagi')); } }
+let outAsk = 0; function confirmOut() { if (Date.now() - outAsk < 4000) return true; outAsk = Date.now(); flash('Tekan sekali lagi untuk keluar dari akun.'); return false; }
+function cloudTick(dt) { if (!CLOUD.user || !CLOUD.db) return; if ((CLOUD.timer += dt) < 20) return; CLOUD.timer = 0; const s = JSON.stringify(snap()); if (s === CLOUD.last) return; CLOUD.last = s;
+  CLOUD.db.collection('users').doc(CLOUD.user.uid).set({ ...snap(), updated: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => { CLOUD.last = ''; }); }
+addEventListener('visibilitychange', () => { if (document.hidden) { CLOUD.timer = 99; cloudTick(0); } });
+PAY.redeem = async raw => { const code = (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length < 8) { flash('Kode voucher tidak valid.'); return; }
+  if (!CLOUD.user) { flash('Masuk dengan Google dulu supaya gonggong top up tersimpan di akunmu.'); return; }
+  const vref = CLOUD.db.collection('vouchers').doc(code), uref = CLOUD.db.collection('users').doc(CLOUD.user.uid);
+  try { const g = await CLOUD.db.runTransaction(async tx => { const v = await tx.get(vref); if (!v.exists) throw 'nf'; const d = v.data(); if (d.used) throw 'used';
+      const coins = Math.max(0, Math.floor(S.coins)) + d.g; tx.update(vref, { used: true, by: CLOUD.user.uid, at: firebase.firestore.FieldValue.serverTimestamp() });
+      tx.set(uref, { ...snap(), coins, redeemed: firebase.firestore.FieldValue.arrayUnion(code), updated: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); return d.g; });
+    S.coins += g; save(); CLOUD.last = JSON.stringify(snap()); flash('🎉 Voucher berhasil! +' + g + ' 🐚', 5); if ($('shop').style.display === 'flex') renderShop(); }
+  catch (e) { flash(e === 'nf' ? 'Kode voucher tidak ditemukan.' : e === 'used' ? 'Kode ini sudah pernah dipakai.' : 'Gagal menukar voucher. Coba lagi.'); } };
+PAY.buy = () => { if (LYNK_URL) open(LYNK_URL, '_blank', 'noopener'); else flash('Paket gonggong segera tersedia di Lynk Kenal Batam.'); };
+$('login').onclick = login; if ($('login2')) $('login2').onclick = login;
+cloudInit();
+
 
 })().catch(e => { const s = document.getElementById('status'); if (s) s.textContent = 'Error: ' + e.message; console.error(e); });
 </script>
