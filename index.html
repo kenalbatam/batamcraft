@@ -128,6 +128,10 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 @media(max-width:799px){#hint{top:215px!important}}
 #nav{left:10px;right:auto;top:auto;bottom:140px;transform:none;max-width:calc(100% - 140px)}
 @media(min-width:800px){#hud .hl{max-width:60%}#nav{left:50%;transform:translateX(-50%);top:60px;bottom:auto}#tools{top:32%;bottom:auto}}
+#fuel{position:fixed;right:10px;top:212px;z-index:6;display:none;flex-direction:column;gap:5px;width:min(250px,60vw);background:#14202bdd;color:#fff;border-radius:14px;padding:8px 10px;font-weight:800;font-size:12px}
+#fuel .fg{height:10px;border-radius:6px;background:#ffffff33;overflow:hidden}#fbar{height:100%;width:100%;border-radius:6px}
+#fuel .fb{display:flex;flex-direction:column;gap:5px}#fuel .fb button{min-height:36px;font-size:13px;background:var(--sun);color:#14202b;padding:0 8px}#fuel #fisi{background:#3cb371;color:#fff}
+
 </style>
 </head>
 <body>
@@ -157,6 +161,7 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 </div>
 <canvas id="radar" width="200" height="200"></canvas>
 <div id="nav"><span id="nava">⬆</span><span id="navt"></span><button id="navx" type="button">✕</button></div>
+<div id="fuel"><div class="fg"><div id="fbar"></div></div><div id="ftxt"></div><div class="fb"><button id="fisi" type="button"></button><button id="fecer" type="button"></button><button id="fnav" type="button">📍 SPBU terdekat</button></div></div>
 <div id="tools"><button id="camb" type="button">🎥 Kamera</button><button id="mode" type="button">🚶 Jalan</button><button id="garb" type="button">🛵 Kendaraanku</button></div>
 <div id="hint"></div>
 <div id="cross"></div>
@@ -176,7 +181,7 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
   <div id="stabs"><button type="button" data-t="kendaraan">🛵 Kendaraan</button><button type="button" data-t="material">🧱 Material</button><button type="button" data-t="topup">💳 Top Up</button></div>
   <div id="shopl"></div><div class="row"><button id="shopx" type="button" class="g">Tutup</button></div></div></div>
 <div class="modal" id="garage"><div class="box"><h2>Kendaraanku</h2><div id="garl"></div><div class="row"><button id="garx" type="button" class="g">Tutup</button></div></div></div>
-<div id="mapm"><div class="mtop"><b>🗺 Peta Kota Batam</b><span class="small">🟠 gonggong · 🟢 pemain · 🔵 halte</span><button id="mapx" type="button">✕ Tutup</button></div>
+<div id="mapm"><div class="mtop"><b>🗺 Peta Kota Batam</b><span class="small">🟠 gonggong · 🟥 SPBU · 🟦 SPBU laut</span><button id="mapx" type="button">✕ Tutup</button></div>
   <canvas id="mapc"></canvas>
   <div class="mzoom"><button id="mapin" type="button">＋</button><button id="mapout" type="button">－</button><button id="mapme" type="button">⌖</button><button id="mapall" type="button">🏝</button></div>
   <div class="mside"><button type="button" id="mside_t" class="mst">▾ Gonggong terdekat · ketuk untuk jadi tujuan</button><div id="hotlist"></div><div class="small" style="font-weight:900;margin-top:8px">🏆 Peringkat hari ini</div><ol id="lead"></ol></div></div>
@@ -623,7 +628,7 @@ function vehModel(type, col) { const g = new THREE.Group(), c = col || VEH[type]
 const RIDE = { veh: null, bus: null, last: null }; const PARKED = [];
 function landOK(x, z, y) { return !isWater(x, z) || solid(x, y - 1, z); }
 function stepVehicle(dt, mx, mz) { const V = RIDE.veh, spec = VEH[V.type], thr = -mz, steer = mx;
-  const target = thr * spec.sp * (thr < 0 ? .4 : 1); V.speed += (target - V.speed) * Math.min(1, dt * (Math.abs(target) > Math.abs(V.speed) ? 1.6 : 2.4));
+  const target = thr * (V.out ? (spec.land ? 2.2 : 1.6) : spec.sp) * (thr < 0 ? .4 : 1); V.speed += (target - V.speed) * Math.min(1, dt * (Math.abs(target) > Math.abs(V.speed) ? 1.6 : 2.4));
   V.h -= steer * dt * (1.2 + Math.min(1.6, Math.abs(V.speed) / 8)) * Math.sign(V.speed || 1);
   const nx = V.x + Math.sin(V.h) * V.speed * dt, nz = V.z + Math.cos(V.h) * V.speed * dt;
   if (spec.land) { const ty = topAt(nx, nz, V.y + 2.2); const blocked = ty > V.y + 1.2 || solid(nx, ty + 1, nz) || solid(nx, ty + 2, nz) || (isWater(nx, nz) && ty < SEA);
@@ -637,6 +642,43 @@ function summon(type) { const spec = VEH[type]; let x = P.x + Math.sin(P.yaw + M
   v.x = x; v.z = z; v.y = spec.land ? topAt(x, z, P.y + 3) + 1 : SEA + .45; v.h = P.yaw + Math.PI; v.m.position.set(v.x, v.y, v.z); v.m.rotation.y = v.h; $('garage').style.display = 'none'; enterVeh(v); }
 function enterVeh(v) { if (RIDE.bus) return; RIDE.veh = v; v.speed = 0; flash('Naik ' + VEH[v.type].n + '. Joystick maju untuk gas, kiri-kanan untuk belok.'); }
 function exitVeh() { const v = RIDE.veh; if (!v) return; RIDE.veh = null; P.x = v.x + Math.cos(v.h) * 2; P.z = v.z - Math.sin(v.h) * 2; P.y = Math.max(topAt(P.x, P.z, v.y + 3) + 1.1, VEH[v.type].land ? 0 : SEA + .2); P.vx = P.vz = P.vy = 0; flash('Turun dari ' + VEH[v.type].n); }
+
+/* ---------- bensin & SPBU ---------- */
+// angka konsumsi dibuat untuk permainan (peta game lebih kecil dari aslinya), supaya isi bensin terasa tiap 10-15 menit menyetir
+const FUEL = { motor: [4, 7], trail: [6, 5], mobil: [20, 1.5], sport: [25, 1], pompong: [15, 2], jetski: [12, 2], speedboat: [30, 1] };
+const LITER = 1, ECER = 3, ECER_LAUT = 5; // harga 🐚 per liter: SPBU, eceran botol di darat, jeriken nelayan di laut
+S.fuel = store.get('fuel', {});
+const fuelOf = t => FUEL[t] ? (S.fuel[t] ?? FUEL[t][0]) : null;
+function nearestRoadPt(x, z) { let b = null, bd = 1e18; for (const s of SEGS) { const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (s.len * s.len))), px = s.ax + dx * t, pz = s.az + dz * t, d = (px - x) ** 2 + (pz - z) ** 2; if (d < bd && !isWater(px, pz)) { bd = d; b = { x: px, z: pz, h: Math.atan2(dx, dz) }; } } return b; }
+function nearestWater(x, z) { for (let r = 0; r < 400; r += 6) for (let a = 0; a < 6.283; a += 6 / Math.max(6, r)) { const qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (isWater(qx, qz) && isWater(qx + 6, qz) && isWater(qx - 6, qz) && isWater(qx, qz + 6) && isWater(qx, qz - 6)) return { x: qx, z: qz }; } return null; }
+const SPBU = [];
+[['Nagoya', 104.010, 1.140], ['Bengkong', 104.035, 1.140], ['Batu Ampar', 104.020, 1.155], ['Batam Centre', 104.045, 1.125], ['Sekupang', 103.955, 1.115], ['Tiban', 103.975, 1.108], ['Batu Aji', 103.965, 1.050],
+ ['Sagulung', 103.985, 1.045], ['Tembesi', 104.000, 1.030], ['Muka Kuning', 104.030, 1.075], ['Sei Beduk', 104.065, 1.080], ['Tanjung Piayu', 104.085, 1.030], ['Kabil', 104.120, 1.070], ['Batu Besar', 104.120, 1.135],
+ ['Nongsa', 104.080, 1.170], ['Rempang', 104.120, 0.930], ['Galang', 104.200, 0.800]].forEach(([n, lon, lat]) => { const [x, z] = toB(lon, lat), p = nearestRoadPt(x, z); if (p && !SPBU.some(s => Math.hypot(s.x - p.x, s.z - p.z) < 600)) SPBU.push({ n: 'SPBU ' + n, x: p.x, z: p.z, h: p.h, sea: 0 }); });
+[['Sekupang', 103.950, 1.125], ['Tanjung Uma', 103.992, 1.152], ['Punggur', 104.135, 1.060], ['Belakang Padang', 103.890, 1.155], ['Barelang', 104.045, 0.990], ['Galang', 104.215, 0.780], ['Nongsa', 104.100, 1.200]]
+ .forEach(([n, lon, lat]) => { const [x, z] = toB(lon, lat), p = nearestWater(x, z); if (p) SPBU.push({ n: 'SPBU Nelayan ' + n, x: p.x, z: p.z, h: 0, sea: 1 }); });
+for (const s of SPBU) { const g = new THREE.Group(); if (s.sea) { mk(7, .6, 5, 0x8b5a2b, 0, 0, 0, g); mk(.4, 3, .4, 0xffffff, -2.5, 1.8, 0, g); mk(.4, 3, .4, 0xffffff, 2.5, 1.8, 0, g); mk(6.5, .5, 3, 0xe0403c, 0, 3.4, 0, g); mk(.8, 1.4, .8, 0x2f6fd0, 0, 1, 0, g); }
+  else { for (const sx of [-6, 6]) { mk(.6, 5, .6, 0xf3f1ea, sx, 2.5, -2, g); mk(.6, 5, .6, 0xf3f1ea, sx, 2.5, 2, g); mk(.9, 1.6, .7, 0xe0403c, sx - Math.sign(sx) * 1.6, .8, 0, g); } mk(14, .8, 7, 0xe0403c, 0, 5.3, 0, g); mk(14.2, .3, 7.2, 0xf3f1ea, 0, 4.8, 0, g); }
+  s.m = g; s.placed = false; scene.add(g); g.visible = false; }
+function spbuTick() { for (const s of SPBU) { const d = Math.hypot(s.x - P.x, s.z - P.z); s.m.visible = d < 260; if (s.m.visible && !s.placed && chunkOf(Math.floor(s.x), Math.floor(s.z))) { s.placed = true; s.m.position.set(s.x, s.sea ? SEA + .3 : groundY(Math.floor(s.x), Math.floor(s.z)) + 1, s.z); s.m.rotation.y = s.h; } } }
+const nearSPBU = () => { const V = RIDE.veh; if (!V) return null; const sea = !VEH[V.type].land; return SPBU.find(s => s.sea === +sea && Math.hypot(s.x - V.x, s.z - V.z) < (sea ? 14 : 10)) || null; };
+const nearestSPBU = sea => SPBU.filter(s => s.sea === +sea).map(s => [s, Math.hypot(s.x - P.x, s.z - P.z)]).sort((a, b) => a[1] - b[1])[0];
+let fuelWarn = 1, fuelSave = 0;
+function fuelTick(dt) { const V = RIDE.veh, box = $('fuel'); if (!V || !FUEL[V.type]) { box.style.display = 'none'; if (V) V.out = false; return; }
+  const [tank, kmpl] = FUEL[V.type]; let L = fuelOf(V.type); if (V.lx == null) { V.lx = V.x; V.lz = V.z; }
+  const km = Math.hypot(V.x - V.lx, V.z - V.lz) * 2 / 1000; V.lx = V.x; V.lz = V.z;
+  if (km > 0 && km < .2 && L > 0) { L = Math.max(0, L - km / kmpl); S.fuel[V.type] = L; if ((fuelSave += dt) > 3) { fuelSave = 0; store.set('fuel', S.fuel); } }
+  V.out = L <= 0; const f = L / tank, sea = !VEH[V.type].land;
+  const lvl = f <= 0 ? 0 : f < .1 ? 1 : f < .25 ? 2 : 3; if (lvl < fuelWarn) flash(lvl === 0 ? (sea ? '⛽ Bensin habis! Beli jeriken nelayan atau dayung pelan-pelan ke SPBU Nelayan.' : '⛽ Bensin habis! Kendaraan didorong pelan. Beli eceran atau dorong ke SPBU.') : lvl === 1 ? '⛽ Bensin hampir habis! Segera isi di SPBU.' : '⛽ Bensin tinggal seperempat. Cari SPBU terdekat ya.', 4); fuelWarn = lvl;
+  box.style.display = 'flex'; $('fbar').style.width = (f * 100).toFixed(0) + '%'; $('fbar').style.background = f < .1 ? '#e0403c' : f < .25 ? '#f2a230' : '#3cb371';
+  $('ftxt').textContent = L.toFixed(1) + ' / ' + tank + ' L · ' + kmpl + ' km/L · sisa ±' + (L * kmpl).toFixed(1) + ' km';
+  const st = nearSPBU(); $('fisi').style.display = st && f < .999 ? '' : 'none'; if (st) $('fisi').textContent = '⛽ Isi penuh di ' + st.n + ' (' + Math.ceil((tank - L) * LITER) + ' 🐚)';
+  $('fecer').style.display = !st && f < .15 ? '' : 'none'; $('fecer').textContent = (sea ? '🛢 Jeriken nelayan 1 L (' + ECER_LAUT : '🧴 Bensin eceran 1 L (' + ECER) + ' 🐚)';
+  $('fnav').style.display = !st && f < .3 ? '' : 'none'; }
+$('fisi').onclick = () => { const V = RIDE.veh; if (!V) return; const [tank] = FUEL[V.type], L = fuelOf(V.type), need = Math.ceil((tank - L) * LITER), pay_ = Math.min(need, S.coins);
+  if (pay_ <= 0) { flash('Gonggongmu habis. Kumpulkan dulu ya!'); return; } const add = pay_ / LITER; S.fuel[V.type] = Math.min(tank, L + add); S.coins -= pay_; fuelWarn = 3; save(); store.set('fuel', S.fuel); flash('⛽ +' + add.toFixed(1) + ' L · -' + pay_ + ' 🐚' + (pay_ < need ? ' (gonggong kurang, terisi sebagian)' : '')); };
+$('fecer').onclick = () => { const V = RIDE.veh; if (!V) return; const c = VEH[V.type].land ? ECER : ECER_LAUT; if (S.coins < c) { flash('Gonggongmu kurang.'); return; } S.coins -= c; S.fuel[V.type] = Math.min(FUEL[V.type][0], fuelOf(V.type) + 1); fuelWarn = 3; save(); store.set('fuel', S.fuel); flash('+1 L · -' + c + ' 🐚. Lebih murah isi di SPBU!'); };
+$('fnav').onclick = () => { const V = RIDE.veh; if (!V) return; const n = nearestSPBU(!VEH[V.type].land); if (!n) return; NAV.target = [n[0].x, n[0].z]; NAV.name = '⛽ ' + n[0].n; flash('Tujuan: ' + n[0].n + ' · ' + fmtKm(n[1])); };
 
 /* ---------- Trans Batam ---------- */
 const BUS_SP = 18, DWELL = 8;
@@ -764,10 +806,10 @@ function renderShop() { const box = $('shopl'); box.innerHTML = ''; $('shopc').t
     for (const k in VEH) { const v = VEH[k], own = S.owned.includes(k), med = v.land ? 'darat' : 'laut';
       const trade = !own && S.owned.filter(o => VEH[o].land === v.land && VEH[o].price < v.price).sort((a, b) => VEH[b].price - VEH[a].price)[0];
       const btns = own ? [['Pakai', () => { $('shop').style.display = 'none'; if (RIDE.veh) exitVeh(); summon(k); }, 'go'], ['Jual +' + Math.round(v.price * .6), () => { S.owned = S.owned.filter(o => o !== k); S.coins += Math.round(v.price * .6); const pv = PARKED.findIndex(p => p.type === k); if (pv >= 0) { if (RIDE.veh === PARKED[pv]) exitVeh(); scene.remove(PARKED[pv].m); PARKED.splice(pv, 1); } save(); flash(v.n + ' terjual'); renderShop(); }, 'g']]
-        : [['Beli ' + v.price + ' 🐚', () => { if (pay(v.price, v.n + ' dibeli')) { S.owned.push(k); save(); renderShop(); } }, 'go']];
-      if (trade) { const cost = v.price - Math.round(VEH[trade].price * .6); btns.push(['Tukar ' + VEH[trade].n + ': ' + cost + ' 🐚', () => { if (pay(cost, 'Tukar tambah ' + VEH[trade].n + ' → ' + v.n)) { S.owned = S.owned.filter(o => o !== trade).concat([k]); const pv = PARKED.findIndex(p => p.type === trade); if (pv >= 0) { if (RIDE.veh === PARKED[pv]) exitVeh(); scene.remove(PARKED[pv].m); PARKED.splice(pv, 1); } save(); renderShop(); } }, 'g']); }
-      box.appendChild(shopRow((own ? '✔ ' : '') + v.n, (v.land ? 'Darat' : 'Laut') + ' · laju ' + '★'.repeat(Math.max(1, Math.round(v.sp / 7))), btns)); }
-    const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Tukar tambah: kendaraan lama dihargai 60% dari harga belinya. Perahu hanya bisa dipakai di laut.'; box.appendChild(p); }
+        : [['Beli ' + v.price + ' 🐚', () => { if (pay(v.price, v.n + ' dibeli')) { S.owned.push(k); if (FUEL[k]) { S.fuel[k] = FUEL[k][0]; store.set('fuel', S.fuel); } save(); renderShop(); } }, 'go']];
+      if (trade) { const cost = v.price - Math.round(VEH[trade].price * .6); btns.push(['Tukar ' + VEH[trade].n + ': ' + cost + ' 🐚', () => { if (pay(cost, 'Tukar tambah ' + VEH[trade].n + ' → ' + v.n)) { S.owned = S.owned.filter(o => o !== trade).concat([k]); if (FUEL[k]) { S.fuel[k] = FUEL[k][0]; store.set('fuel', S.fuel); } const pv = PARKED.findIndex(p => p.type === trade); if (pv >= 0) { if (RIDE.veh === PARKED[pv]) exitVeh(); scene.remove(PARKED[pv].m); PARKED.splice(pv, 1); } save(); renderShop(); } }, 'g']); }
+      box.appendChild(shopRow((own ? '✔ ' : '') + v.n, (v.land ? 'Darat' : 'Laut') + ' · laju ' + '★'.repeat(Math.max(1, Math.round(v.sp / 7))) + (FUEL[k] ? ' · tangki ' + FUEL[k][0] + ' L, ' + FUEL[k][1] + ' km/L (±' + Math.round(FUEL[k][0] * FUEL[k][1]) + ' km)' : ' · tanpa bensin, hemat!'), btns)); }
+    const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Kendaraan baru datang dengan tangki penuh. Isi bensin di ⛽ SPBU (1 🐚 per liter), perahu di SPBU Nelayan. Tukar tambah: kendaraan lama dihargai 60%.'; box.appendChild(p); }
   if (shopTab === 'material') {
     for (const [id, n, qty, price] of MATS) box.appendChild(shopRow(n + ' ×' + qty, 'Punya: ' + (S.inv[id] || 0) + ' blok', [['Beli ' + price + ' 🐚', () => { if (pay(price, n + ' ×' + qty)) { S.inv[id] = (S.inv[id] || 0) + qty; save(); renderShop(); refreshBar(); } }, 'go']]));
     for (const k in KITS) box.appendChild(shopRow('🏠 ' + KITS[k].n, 'Langsung berdiri di depanmu. Punya: ' + (S.kitsOwned[k] || 0), [['Beli ' + KITS[k].price + ' 🐚', () => { if (pay(KITS[k].price, KITS[k].n)) { S.kitsOwned[k] = (S.kitsOwned[k] || 0) + 1; save(); renderShop(); } }, 'go']]));
@@ -782,7 +824,7 @@ document.querySelectorAll('#stabs button').forEach(b => b.onclick = () => { shop
 /* Pembayaran & login: diisi setelah akun Firebase dan penyedia pembayaran siap (lihat README). */
 const PAY = { ready: false, buy() {}, redeem() {} };
 function openGarage() { const box = $('garl'); box.innerHTML = ''; if (!S.owned.length) { const p = document.createElement('p'); p.textContent = 'Belum punya kendaraan. Beli di 🛒 Toko → Kendaraan.'; box.appendChild(p); }
-  for (const k of S.owned) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Pakai ' + VEH[k].n; b.onclick = () => { if (RIDE.veh) exitVeh(); summon(k); }; box.appendChild(b); }
+  for (const k of S.owned) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Pakai ' + VEH[k].n + (FUEL[k] ? ' · ⛽ ' + fuelOf(k).toFixed(1) + '/' + FUEL[k][0] + ' L' : ''); b.onclick = () => { if (RIDE.veh) exitVeh(); summon(k); }; box.appendChild(b); }
   $('garage').style.display = 'flex'; }
 
 /* ---------- bangun ---------- */
@@ -830,6 +872,7 @@ function drawMap(cv, cx, cz, span, full) { const g = cv.getContext('2d'), W_ = c
   if (full) { g.textAlign = 'center'; g.font = `700 ${11 * dpr}px Nunito, sans-serif`; g.fillStyle = 'rgba(20,32,43,.55)'; if (sc > .02) for (const p of PLACES) g.fillText(p.n, X(p.x), Z(p.z) + 22 * dpr);
     g.fillStyle = '#1f6fd0'; if (sc > .04) for (const h of HALTES) { g.beginPath(); g.arc(X(h.x), Z(h.z), 3.5 * dpr, 0, 7); g.fill(); }
     for (const q of QUIZ) { g.font = `${14 * dpr}px sans-serif`; g.fillText(S.quiz[q.i] != null ? '✅' : '❓', X(q.at[0]), Z(q.at[1]) + 5 * dpr); } }
+  { const r = (full ? 8 : 6) * dpr; for (const s of SPBU) { const x = X(s.x), z = Z(s.z); if (x < -20 || z < -20 || x > W_ + 20 || z > H_ + 20) continue; g.fillStyle = s.sea ? '#1f6fd0' : '#e0403c'; g.strokeStyle = '#fff'; g.lineWidth = 2 * dpr; g.beginPath(); g.roundRect ? g.roundRect(x - r, z - r, 2 * r, 2 * r, 3 * dpr) : g.rect(x - r, z - r, 2 * r, 2 * r); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.fillRect(x - r * .45, z - r * .55, r * .6, r * 1.1); g.fillRect(x + r * .25, z - r * .2, r * .3, r * .6); } }
   g.fillStyle = 'rgba(60,200,90,.9)'; for (const b of BOTS) { g.beginPath(); g.arc(X(b.x), Z(b.z), (full ? 3 : 2.2) * dpr, 0, 7); g.fill(); }
   for (const p of activeHot()) { const r = (full ? 7 + Math.sqrt(p.left) * 1.6 : 4 + Math.sqrt(p.left) * .9) * dpr, x = X(p.x), z = Z(p.z), urgent = p.end - t < 300;
     g.fillStyle = urgent ? 'rgba(224,64,60,.9)' : 'rgba(255,150,40,.92)'; g.strokeStyle = '#fff'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); g.stroke();
@@ -860,7 +903,7 @@ function listHot() { const box = $('hotlist'); box.innerHTML = ''; const t = now
     MV.ptr.set(e.pointerId, [e.clientX, e.clientY]); renderMap(); });
   const up = e => { if (!MV.ptr.has(e.pointerId)) return; MV.ptr.delete(e.pointerId); if (MV.moved > 8) return;
     const r = cv.getBoundingClientRect(), d = cv._dpr || 1, mx = (e.clientX - r.left) * d, my = (e.clientY - r.top) * d, f = MV.f; let best = null, bd = 30 * d;
-    const cand = activeHot().map(p => [p.x, p.z, '🐚 ' + p.n]).concat(HALTES.map(h => [h.x, h.z, 'Halte ' + h.n]), QUIZ.map(q => [q.at[0], q.at[1], q.place]));
+    const cand = activeHot().map(p => [p.x, p.z, '🐚 ' + p.n]).concat(SPBU.map(s => [s.x, s.z, '⛽ ' + s.n]), HALTES.map(h => [h.x, h.z, 'Halte ' + h.n]), QUIZ.map(q => [q.at[0], q.at[1], q.place]));
     for (const c of cand) { const dd = Math.hypot(f.X(c[0]) - mx, f.Z(c[1]) - my); if (dd < bd) { bd = dd; best = c; } }
     if (best) { NAV.target = [best[0], best[1]]; NAV.name = best[2]; flash('Tujuan: ' + best[2]); renderMap(); listHot(); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => MV.ptr.delete(e.pointerId));
@@ -924,6 +967,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (S.started) {
     let mx = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0), mz = joy.z + ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0); const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     if (RIDE.veh) stepVehicle(dt, mx, mz); else if (!RIDE.bus) stepWalk(dt, mx, mz);
+    fuelTick(dt);
     if (RIDE.veh) { let d = RIDE.veh.h + Math.PI - P.yaw; d = ((d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; if (!look) P.yaw += d * Math.min(1, dt * 2.5); }
     if (player) { player.visible = !RIDE.bus; player.position.set(P.x, RIDE.veh ? RIDE.veh.y + (VEH[RIDE.veh.type].land ? .5 : .6) : P.y - (P.y < SEA + .2 && !solid(P.x, P.y - .2, P.z) ? .8 : 0), P.z);
       const spd = RIDE.veh ? 0 : Math.hypot(P.vx, P.vz), u = player.userData; if (RIDE.veh) player.rotation.y = RIDE.veh.h; else if (spd > .3) player.rotation.y = Math.atan2(P.vx, P.vz);
@@ -937,7 +981,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
     rb.style.display = rb.textContent ? 'block' : 'none'; $('talk').style.display = near ? 'block' : 'none';
     if ((slow += dt) > .25) { slow = 0; $('coins').textContent = S.coins + ' 🐚'; const b = board(); $('rank').textContent = '🏆 #' + b.rank; const ah = activeHot().map(p => [p, Math.hypot(p.x - P.x, p.z - P.z)]).sort((a, c) => a[1] - c[1])[0];
       $('hotp').textContent = ah ? '🔥 ' + ah[0].n + ' · ' + ah[0].left + ' 🐚 · ' + fmtKm(ah[1]) : '🐚 menunggu gonggong baru';
-      drawMap($('radar'), P.x, P.z, 700, false); skyTick(); save();
+      drawMap($('radar'), P.x, P.z, 700, false); skyTick(); spbuTick(); save();
       if (NAV.target) { const dx = NAV.target[0] - P.x, dz = NAV.target[1] - P.z, d = Math.hypot(dx, dz); $('nav').style.display = 'flex'; $('navt').textContent = NAV.name + ' · ' + fmtKm(d);
         const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw), ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz); $('nava').style.transform = `rotate(${ang * 180 / Math.PI}deg)`; if (d < 10) { flash('Sampai di ' + NAV.name + '!'); NAV.target = null; $('nav').style.display = 'none'; } } }
   } else { orbit += dt * .12; const cx = LM.ferry[0] + Math.cos(orbit) * 90, cz = LM.ferry[1] + 40 + Math.sin(orbit) * 90; camera.position.set(cx, SEA + 70, cz); camera.lookAt(LM.ferry[0], SEA + 10, LM.ferry[1] + 40); }
