@@ -137,6 +137,33 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 .grow{margin:8px 0}.grow b{font-size:13px;color:#36506a}.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .gsw{width:34px;height:34px;min-height:34px;border-radius:50%;border:3px solid #fff!important;box-shadow:0 0 0 2px #cfdbe4;padding:0}.gsw.on{box-shadow:0 0 0 3px #e0403c}
 .gch{min-height:34px;padding:0 12px;font-size:13px;background:#efe7d6}.gch.on{background:#e0403c;color:#fff}
+
+/* ===== tata letak v7.1: ringkas di HP, berlabel di PC ===== */
+#hud .pill{font-size:14px;padding:5px 10px;min-height:32px;border-radius:12px}
+#hud .pill.sc{font-size:16px}
+#hotp{font-size:13px!important}
+#hud .hl{max-width:calc(100% - 150px)}
+#radar{width:112px;height:112px;top:10px}
+#tools{position:fixed;left:auto!important;right:10px;top:132px!important;bottom:auto!important;display:flex;flex-direction:column;gap:8px;z-index:6}
+#tools button{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fffaf0ee;box-shadow:0 3px 0 #0003}
+#tools .ic{font-size:21px;line-height:1}#tools .lb{display:none}
+#fuel{left:10px!important;right:auto!important;top:118px!important;width:min(230px,58vw)!important}
+#hint{top:auto!important;bottom:46%!important;max-width:min(80vw,420px);font-size:14px}
+#nav{left:10px!important;right:auto!important;transform:none!important;top:auto!important;bottom:150px!important;max-width:calc(100% - 120px);font-size:13px}
+#ctl #jump{width:68px;height:68px}
+#mtabs{display:flex;gap:6px;margin:6px 0}#mtabs button{flex:1;min-height:34px;font-size:13px;background:#efe7d6;padding:0 4px}#mtabs button.on{background:var(--red);color:#fff}
+@media (min-width:800px){
+  #radar{width:150px;height:150px}
+  #tools{top:172px!important}
+  #tools button{width:auto;height:40px;min-height:40px;border-radius:12px;padding:0 12px;justify-content:flex-start;gap:8px}
+  #tools .lb{display:inline;font-size:14px;font-weight:800}#tools .ic{font-size:18px}
+  #nav{left:50%!important;transform:translateX(-50%)!important;top:12px!important;bottom:auto!important}
+  #hint{bottom:auto!important;top:70px!important}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #tools{flex-direction:row;top:10px!important;right:132px}
+  #fuel{top:auto!important;bottom:10px!important;left:50%!important;transform:translateX(-50%)}
+}
 </style>
 </head>
 <body>
@@ -163,12 +190,12 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 <div id="hud">
   <div class="hl"><div class="hrowx"><div class="pill sc" id="coins">0 🐚</div><div class="pill" id="rank">🏆 #-</div><button class="pill" id="share" type="button">📤</button></div>
   <div class="pill cn" id="hotp"></div>
-  <div class="hrowx"><button class="pill big" id="mapb" type="button">🗺 Peta</button><button class="pill big" id="shopb" type="button">🛒 Toko</button></div></div>
+  </div>
 </div>
 <canvas id="radar" width="200" height="200"></canvas>
 <div id="nav"><span id="nava">⬆</span><span id="navt"></span><button id="navx" type="button">✕</button></div>
 <div id="fuel"><div class="fg"><div id="fbar"></div></div><div id="ftxt"></div><div class="fb"><button id="fisi" type="button"></button><button id="fecer" type="button"></button><button id="fnav" type="button">📍 SPBU terdekat</button></div></div>
-<div id="tools"><button id="camb" type="button">🎥 Kamera</button><button id="mode" type="button">🚶 Jalan</button><button id="garb" type="button">🛵 Kendaraanku</button><button id="gayab" type="button">👕 Gaya</button></div>
+<div id="tools"><button id="mapb" type="button"></button><button id="shopb" type="button"></button><button id="camb" type="button">🎥 Kamera</button><button id="mode" type="button">🚶 Jalan</button><button id="garb" type="button">🛵 Kendaraanku</button><button id="gayab" type="button">👕 Gaya</button></div>
 <div id="hint"></div>
 <div id="cross"></div>
 <div id="joy"></div><div id="knob"><i></i></div>
@@ -189,10 +216,10 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
   <div id="stabs"><button type="button" data-t="kendaraan">🛵 Kendaraan</button><button type="button" data-t="material">🧱 Material</button><button type="button" data-t="topup">💳 Top Up</button></div>
   <div id="shopl"></div><div class="row"><button id="shopx" type="button" class="g">Tutup</button></div></div></div>
 <div class="modal" id="garage"><div class="box"><h2>Kendaraanku</h2><div id="garl"></div><div class="row"><button id="garx" type="button" class="g">Tutup</button></div></div></div>
-<div id="mapm"><div class="mtop"><b>🗺 Peta Kota Batam</b><span class="small">🟠 gonggong · 🟥 SPBU · 🟦 SPBU laut</span><button id="mapx" type="button">✕ Tutup</button></div>
+<div id="mapm"><div class="mtop"><b>🗺 Peta Kota Batam</b><span class="small">🟠 gonggong · 🟥 SPBU · 🟢 pemain</span><button id="mapx" type="button">✕ Tutup</button></div>
   <canvas id="mapc"></canvas>
   <div class="mzoom"><button id="mapin" type="button">＋</button><button id="mapout" type="button">－</button><button id="mapme" type="button">⌖</button><button id="mapall" type="button">🏝</button></div>
-  <div class="mside"><button type="button" id="mside_t" class="mst">▾ Gonggong terdekat · ketuk untuk jadi tujuan</button><div id="hotlist"></div><div class="small" style="font-weight:900;margin-top:8px">🏆 Peringkat hari ini</div><ol id="lead"></ol></div></div>
+  <div class="mside"><button type="button" id="mside_t" class="mst">▾ Ketuk untuk jadi tujuan</button><div id="mtabs"><button type="button" data-t="hot">🐚 Gonggong</button><button type="button" data-t="tempat">📍 Tempat</button><button type="button" data-t="spbu">⛽ SPBU</button></div><div id="hotlist"></div><div class="small" style="font-weight:900;margin-top:8px">🏆 Peringkat hari ini</div><ol id="lead"></ol></div></div>
 <div class="modal" id="res"><div class="box" id="card"><h2>Peringkatku</h2><img id="rimg" alt="Kartu skor Batam Craft">
   <div class="small" style="margin-top:8px">Tekan lama gambar untuk menyimpan, lalu bagikan di komentar TikTok @kenalbatam.</div>
   <div class="row"><button id="rcopy" type="button">Salin</button><button id="rx" type="button" class="g">Lanjut main</button></div></div></div>
@@ -980,15 +1007,26 @@ function shareCard() { const { rank } = board(), c = document.createElement('can
 
 /* ---------- peta navigasi & radar ---------- */
 const NAV = { target: null, name: '' };
-const mapBase = document.createElement('canvas'); mapBase.width = GW; mapBase.height = GD;
-{ const g = mapBase.getContext('2d'), im = g.createImageData(GW, GD); for (let i = 0; i < GW * GD; i++) { const land = SD[i] > 0, h = HM[i] - 20, k = i * 4;
-    const c = land ? [120 + Math.min(70, h * .8), 190 + Math.min(40, h * .4), 110] : [104, 178, 228]; im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255; } g.putImageData(im, 0, 0); }
+const MPX = 20, mapBase = document.createElement('canvas'); mapBase.width = LUW; mapBase.height = LUD;   // 1 piksel = 20 blok (40 m)
+{ const c = mapBase.getContext('2d'), im = c.createImageData(LUW, LUD), LC = [[196, 232, 170], [236, 226, 196], [244, 205, 196], [214, 206, 228], [98, 168, 92], [120, 190, 235], [226, 220, 178], [170, 220, 140], [190, 225, 150], [110, 160, 130], [205, 205, 200]];
+  for (let j = 0; j < LUD; j++) for (let i = 0; i < LUW; i++) { const x = i * MPX + 10, z = j * MPX + 10, land = sdfAt(x, z) > 0, k = (j * LUW + i) * 4; let col;
+    if (!land) col = [104, 178, 228]; else if (lakeLevel(x, z)) col = [120, 190, 235]; else { col = LC[LUA[j * LUW + i]] || LC[0]; const h = Math.min(1, (groundY(x, z) - SEA) / 60); col = col.map(v => v * (1 - h * .18)); }
+    im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = 255; }
+  c.putImageData(im, 0, 0); c.lineCap = 'round';
+  for (const [cls, col, w] of [[6, '#ffffff', .9], [5, '#ffffff', 1.1], [4, '#ffffff', 1.4], [7, '#ffe08a', 1.4], [3, '#ffe08a', 1.8], [2, '#ffc94d', 2.2], [1, '#f6a63c', 2.6]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+    for (const s of SEGS) if (s.kind === cls) { c.moveTo(s.ax / MPX, s.az / MPX); c.lineTo(s.bx / MPX, s.bz / MPX); } c.stroke(); } }
+const RCOL = { 1: '#f6a63c', 2: '#ffc94d', 3: '#ffe08a', 7: '#ffe08a' };
+function drawRoadsVec(g, X, Z, sc, cx, cz, span, H_, W_, dpr) { const half = span / 2 + 20, hz = half * H_ / W_, a0 = Math.floor((cx - half) / RC), a1 = Math.floor((cx + half) / RC), b0 = Math.floor((cz - hz) / RC), b1 = Math.floor((cz + hz) / RC), seen = new Set(), byC = {};
+  for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) for (const k of RH.get(rkey(i, j)) || []) { if (seen.has(k)) continue; seen.add(k); const s = SEGS[k]; (byC[s.kind] = byC[s.kind] || []).push(s); }
+  g.lineCap = 'round';
+  for (const cls of [6, 5, 4, 7, 3, 2, 1]) { const L = byC[cls]; if (!L) continue; const w = Math.max((cls <= 2 ? 3 : cls <= 4 ? 2 : 1.4) * dpr, sc * L[0].hw * 2);
+    g.strokeStyle = '#7c8790'; g.lineWidth = w + 2 * dpr; g.beginPath(); for (const s of L) { g.moveTo(X(s.ax), Z(s.az)); g.lineTo(X(s.bx), Z(s.bz)); } g.stroke();
+    g.strokeStyle = RCOL[cls] || '#ffffff'; g.lineWidth = w; g.stroke(); } }
 function drawMap(cv, cx, cz, span, full) { const g = cv.getContext('2d'), W_ = cv.width, H_ = cv.height; g.fillStyle = '#68b2e4'; g.fillRect(0, 0, W_, H_);
   const sc = W_ / span, X = x => (x - cx) * sc + W_ / 2, Z = z => (z - cz) * sc + H_ / 2, t = nowS(), dpr = full ? (cv._dpr || 1) : 1;
-  g.imageSmoothingEnabled = true; g.drawImage(mapBase, X(0), Z(0), WB * sc, DB * sc);
+  g.imageSmoothingEnabled = span > 4000; g.drawImage(mapBase, X(0), Z(0), LUW * MPX * sc, LUD * MPX * sc);
   g.lineCap = 'round'; g.lineJoin = 'round';
-  g.strokeStyle = '#8a8f98'; g.lineWidth = Math.max(2 * dpr, sc * 9); g.beginPath(); for (const s of SEGS) { g.moveTo(X(s.ax), Z(s.az)); g.lineTo(X(s.bx), Z(s.bz)); } g.stroke();
-  g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1 * dpr, sc * 6); g.stroke();
+  if (span < 3200) drawRoadsVec(g, X, Z, sc, cx, cz, span, H_, W_, dpr);
   if (full) { g.textAlign = 'center'; g.font = `700 ${11 * dpr}px Nunito, sans-serif`; g.fillStyle = 'rgba(20,32,43,.55)'; if (sc > .02) for (const p of PLACES) g.fillText(p.n, X(p.x), Z(p.z) + 22 * dpr);
     g.fillStyle = '#1f6fd0'; if (sc > .04) for (const h of HALTES) { g.beginPath(); g.arc(X(h.x), Z(h.z), 3.5 * dpr, 0, 7); g.fill(); }
     for (const q of QUIZ) { g.font = `${14 * dpr}px sans-serif`; g.fillText(S.quiz[q.i] != null ? '✅' : '❓', X(q.at[0]), Z(q.at[1]) + 5 * dpr); } }
@@ -1008,11 +1046,22 @@ const MV = { cx: 0, cz: 0, span: 3000, f: null, ptr: new Map(), moved: 0 };
 function mapSize() { const cv = $('mapc'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); cv._dpr = d; }
 function renderMap() { MV.f = drawMap($('mapc'), MV.cx, MV.cz, MV.span, true); }
 function openMap() { $('mapm').style.display = 'flex'; mapSize(); MV.cx = P.x; MV.cz = P.z; MV.span = 5000; renderMap(); listHot(); }
-function listHot() { const box = $('hotlist'); box.innerHTML = ''; const t = nowS(), L = activeHot().map(p => ({ p, d: Math.hypot(p.x - P.x, p.z - P.z) })).sort((a, b) => a.d - b.d);
-  if (!L.length) { box.textContent = 'Belum ada gonggong. Kawasan baru muncul tiap 10 menit.'; return; }
-  for (const { p, d } of L) { const row = document.createElement('button'); row.type = 'button'; row.className = 'hrow' + (NAV.target && NAV.name === '🐚 ' + p.n ? ' on' : '');
-    const a = document.createElement('b'); a.textContent = '🐚 ' + p.n; const s = document.createElement('span'); s.textContent = p.left + ' sisa · ' + Math.ceil((p.end - t) / 60) + ' mnt · ' + fmtKm(d) + (p.crowd ? ' · 👥 ' + p.crowd : '');
-    row.append(a, s); row.onclick = () => { NAV.target = [p.x, p.z]; NAV.name = '🐚 ' + p.n; MV.cx = p.x; MV.cz = p.z; MV.span = Math.min(MV.span, 2500); renderMap(); listHot(); flash('Tujuan: ' + p.n); }; box.appendChild(row); }
+const PLACEN = { welcome: 'Welcome to Batam', msmrs: 'Masjid Sultan Mahmud Riayat Syah', mrh: 'Masjid Raja Hamidah', engkuputri: 'Dataran Engku Putri', megamall: 'Mega Mall', ferry: 'Pelabuhan Batam Centre', vihara: 'Vihara', jodoh: 'Pasar Jodoh',
+  laluan: 'Flyover Laluan Madani (Simpang Jam)', seiladi: 'Flyover Sei Ladi', pelita: 'Underpass Pelita', kuda: 'Simpang Kuda Putih', tanjak: 'Masjid Tanjak', bandara: 'Bandara Hang Nadim', ndp: 'Nongsa Digital Park', bridge: 'Jembatan Barelang 1',
+  barelang2: 'Jembatan Barelang 2', barelang3: 'Jembatan Barelang 3', barelang4: 'Jembatan Barelang 4', barelang5: 'Jembatan Barelang 5', barelang6: 'Jembatan Barelang 6', tanjungriau: 'Kampung Tua Tanjung Riau', tanjunguma: 'Kampung Tua Tanjung Uma',
+  nongsa: 'Nongsa', belakangpadang: 'Belakang Padang', punggur: 'Pelabuhan Punggur', sekupang: 'Sekupang' };
+let mapTab = 'hot';
+function goTo(x, z, name) { NAV.target = [x, z]; NAV.name = name; MV.cx = x; MV.cz = z; MV.span = Math.min(MV.span, 2500); renderMap(); listHot(); flash('Tujuan: ' + name.replace(/^\S+ /, '')); }
+function listHot() { const box = $('hotlist'); box.innerHTML = ''; const t = nowS();
+  document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.t === mapTab));
+  const row = (title, sub, x, z, name) => { const r = document.createElement('button'); r.type = 'button'; r.className = 'hrow' + (NAV.target && NAV.name === name ? ' on' : ''); const a = document.createElement('b'); a.textContent = title; const s = document.createElement('span'); s.textContent = sub; r.append(a, s); r.onclick = () => goTo(x, z, name); box.appendChild(r); };
+  if (mapTab === 'hot') { const L = activeHot().map(p => ({ p, d: Math.hypot(p.x - P.x, p.z - P.z) })).sort((a, b) => a.d - b.d);
+    if (!L.length) box.textContent = 'Belum ada gonggong. Kawasan baru muncul tiap 10 menit.';
+    for (const { p, d } of L) row('🐚 ' + p.n, p.left + ' sisa · ' + Math.ceil((p.end - t) / 60) + ' mnt · ' + fmtKm(d) + (p.crowd ? ' · 👥 ' + p.crowd : ''), p.x, p.z, '🐚 ' + p.n); }
+  else if (mapTab === 'tempat') { const L = Object.keys(PLACEN).filter(k => LM[k]).map(k => ({ k, d: Math.hypot(LM[k][0] - P.x, LM[k][1] - P.z) })).sort((a, b) => a.d - b.d);
+    for (const { k, d } of L) row('📍 ' + PLACEN[k], fmtKm(d), LM[k][0], LM[k][1], '📍 ' + PLACEN[k]); }
+  else { const L = SPBU.map(s => ({ s, d: Math.hypot(s.x - P.x, s.z - P.z) })).sort((a, b) => a.d - b.d).slice(0, 15);
+    for (const { s, d } of L) row('⛽ ' + s.n, (s.sea ? 'Untuk perahu · ' : '') + fmtKm(d), s.x, s.z, '⛽ ' + s.n); }
   const b = board(), ul = $('lead'); ul.innerHTML = ''; b.all.slice(0, 5).forEach((e, i) => { const li = document.createElement('li'); li.textContent = (i + 1) + '. ' + e.n + ' — ' + e.score + ' 🐚'; if (e.me) li.style.fontWeight = '900'; ul.appendChild(li); });
   if (b.rank > 5) { const li = document.createElement('li'); li.textContent = b.rank + '. ' + (S.name || 'Kamu') + ' (kamu) — ' + S.today + ' 🐚'; li.style.fontWeight = '900'; ul.appendChild(li); } }
 { const cv = $('mapc');
@@ -1046,7 +1095,7 @@ addEventListener('keyup', e => keys[e.code] = false);
 let look = null; canvas.addEventListener('pointerdown', e => { look = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; P.yaw -= (e.clientX - look.x) * .006; P.pitch = Math.max(-1.25, Math.min(.9, P.pitch - (e.clientY - look.y) * .005)); look.x = e.clientX; look.y = e.clientY; });
 canvas.addEventListener('pointerup', e => { if (!look || look.id !== e.pointerId) return; const moved = Math.hypot(e.clientX - look.sx, e.clientY - look.sy), dt = performance.now() - look.t; look = null; if (moved < 10 && dt < 350) act(e.clientX, e.clientY); });
-let camDist = 10; $('camb').onclick = () => { camDist = camDist < 12 ? 18 : camDist < 24 ? 32 : 10; P.pitch = camDist > 24 ? -.85 : camDist > 12 ? -.55 : -.3; flash(camDist > 24 ? 'Kamera jauh' : camDist > 12 ? 'Kamera sedang' : 'Kamera dekat', 1.2); }; canvas.addEventListener('wheel', e => { camDist = Math.max(4, Math.min(40, camDist * (e.deltaY > 0 ? 1.12 : .89))); }, { passive: true });
+let camDist = 18; P.pitch = -.6; $('camb').onclick = () => { camDist = camDist < 12 ? 18 : camDist < 24 ? 30 : camDist < 36 ? 44 : 9; P.pitch = camDist > 36 ? -.95 : camDist > 24 ? -.8 : camDist > 12 ? -.6 : -.3; flash(camDist > 24 ? 'Kamera jauh' : camDist > 12 ? 'Kamera sedang' : 'Kamera dekat', 1.2); }; canvas.addEventListener('wheel', e => { camDist = Math.max(4, Math.min(40, camDist * (e.deltaY > 0 ? 1.12 : .89))); }, { passive: true });
 const joyEl = $('joy'), knob = $('knob'); let jid = null, jo = null;
 joyEl.addEventListener('pointerdown', e => { jid = e.pointerId; jo = { x: e.clientX, y: e.clientY }; knob.style.display = 'block'; knob.style.left = jo.x + 'px'; knob.style.top = jo.y + 'px'; joyEl.setPointerCapture(jid); });
 joyEl.addEventListener('pointermove', e => { if (e.pointerId !== jid) return; let dx = e.clientX - jo.x, dy = e.clientY - jo.y; const L = Math.hypot(dx, dy), m = 45; if (L > m) { dx *= m / L; dy *= m / L; } knob.querySelector('i').style.transform = `translate(${dx}px,${dy}px)`; joy.x = dx / m; joy.z = dy / m; });
@@ -1059,7 +1108,7 @@ $('ride').onclick = rideBtn; $('talk').onclick = talk; $('qx').onclick = () => $
 $('garb').onclick = openGarage; $('garx').onclick = () => $('garage').style.display = 'none'; $('shopx').onclick = () => $('shop').style.display = 'none';
 $('share').onclick = shareCard; $('rx').onclick = () => $('res').style.display = 'none';
 $('rcopy').onclick = () => { try { navigator.clipboard.writeText(RES_TXT).then(() => flash('Disalin! Tempel di komentar TikTok.'), () => flash(RES_TXT, 6)); } catch (e) { flash(RES_TXT, 6); } };
-function cycleMode() { mode = (mode + 1) % 3; const b = $('mode'); b.textContent = ['🚶 Jalan', '🧱 Bangun', '⛏ Hancur'][mode]; $('bar').style.display = mode === 1 ? 'flex' : 'none'; $('cross').style.display = mode ? 'block' : 'none';
+function cycleMode() { mode = (mode + 1) % 3; const b = $('mode'); setTool('mode', ['🚶', '🧱', '⛏'][mode], ['Jalan', 'Bangun', 'Hancur'][mode]); $('bar').style.display = mode === 1 ? 'flex' : 'none'; $('cross').style.display = mode ? 'block' : 'none';
   flash(['Mode jalan-jalan', 'Ketuk tanah/blok untuk menaruh blok. Punya Rumah Melayu? Tekan "Pasang rumah".', 'Ketuk blok untuk menghancurkan'][mode]); }
 $('mode').onclick = cycleMode;
 function refreshBar() { const bar = $('bar'); bar.innerHTML = ''; PALETTE.forEach((b, i) => { const e = document.createElement('button'); e.type = 'button'; e.style.background = '#' + B[b][1].toString(16).padStart(6, '0'); e.title = B[b][0]; const n = document.createElement('i'); n.textContent = S.inv[b] || 0; e.appendChild(n); if (i === sel) e.classList.add('on'); if (!(S.inv[b] > 0)) e.classList.add('empty');
@@ -1092,9 +1141,10 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (player) { player.visible = !RIDE.bus; player.position.set(P.x, RIDE.veh ? RIDE.veh.y + (VEH[RIDE.veh.type].land ? .5 : .6) : P.y - (P.y < SEA + .2 && !solid(P.x, P.y - .2, P.z) ? .8 : 0), P.z);
       const spd = RIDE.veh ? 0 : Math.hypot(P.vx, P.vz), u = player.userData; if (RIDE.veh) player.rotation.y = RIDE.veh.h; else if (spd > .3) player.rotation.y = Math.atan2(P.vx, P.vz);
       const sw = Math.sin(now / 110) * Math.min(1, spd / 4) * .8; u.legL.rotation.x = RIDE.veh ? -1.2 : sw; u.legR.rotation.x = RIDE.veh ? -1.2 : -sw; u.armL.rotation.x = -sw; u.armR.rotation.x = sw; }
-    const eye = new THREE.Vector3(P.x, P.y + 1.6, P.z), dir = new THREE.Vector3(-Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch));
-    const cd = RIDE.bus || RIDE.veh ? Math.max(camDist, 12) : camDist; let dist = cd; for (let k = .6; k <= cd; k += .4) { const q = eye.clone().addScaledVector(dir, -k); if (solid(q.x, q.y, q.z)) { dist = k - .4; break; } }
-    const cp = eye.clone().addScaledVector(dir, -dist); cp.y += .5; camera.position.lerp(cp, Math.min(1, dt * 12)); camera.lookAt(eye.clone().addScaledVector(dir, 2));
+    const eye = new THREE.Vector3(P.x, P.y + 1.6, P.z), cd = RIDE.bus || RIDE.veh ? Math.max(camDist, 12) : camDist;
+    const clear = pt => { const d = new THREE.Vector3(-Math.sin(P.yaw) * Math.cos(pt), Math.sin(pt), -Math.cos(P.yaw) * Math.cos(pt)); let k = .6; for (; k <= cd; k += .4) { const q = eye.clone().addScaledVector(d, -k); if (solid(q.x, q.y, q.z)) break; } return [d, Math.max(.6, k - .4)]; };
+    let [dir, dist] = clear(P.pitch); if (dist < cd * .75) for (const pt of [-.7, -1.0, -1.3]) { if (pt >= P.pitch) continue; const [d2, k2] = clear(pt); if (k2 > dist) { dir = d2; dist = k2; } if (k2 >= cd * .75) break; }
+    const cp = eye.clone().addScaledVector(dir, -dist); cp.y += .5; camera.position.lerp(cp, Math.min(1, dt * 8)); camera.lookAt(eye.clone().addScaledVector(dir, 2));
     quizTick();
     const pv = PARKED.find(v => Math.hypot(v.x - P.x, v.z - P.z) < 4), nb = !RIDE.veh && !RIDE.bus ? nearBus() : null, rb = $('ride');
     rb.textContent = RIDE.veh ? 'Turun' : RIDE.bus ? (RIDE.bus.p.stop ? 'Turun di ' + RIDE.bus.p.stop : 'Turun') : pv ? 'Naik ' + VEH[pv.type].n : nb ? 'Naik bus ' + nb.r.id : '';
@@ -1162,7 +1212,7 @@ function renderGaya() { const box = $('gayal'); box.innerHTML = ''; $('gayac').t
   row('Penutup kepala', ch('head', STYLE.head)); row('Pakaian', ch('outfit', STYLE.outfit)); row('Warna baju', sw('top', STYLE.top)); row('Warna aksen / tudung / topi', sw('trim', STYLE.trim));
   row('Celana / kain', sw('leg', STYLE.leg)); row('Aksesori', ch('acc', STYLE.acc)); }
 $('gayab').onclick = () => { if (!S.look || S.lookWho !== S.who) { S.look = defLook(S.who); S.lookWho = S.who; } renderGaya(); $('gaya').style.display = 'flex'; camDist = 7; P.pitch = -.12; };
-$('gayax').onclick = () => { $('gaya').style.display = 'none'; camDist = 10; };
+$('gayax').onclick = () => { $('gaya').style.display = 'none'; camDist = 18; P.pitch = -.6; };
 $('gayar').onclick = () => { S.look = defLook(S.who); S.lookWho = S.who; store.set('look', S.look); rebuildPlayer(); renderGaya(); };
 /* ---------- lampu jalan (menyala malam) & lampu lalu lintas ---------- */
 const LAMPM = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, .5, 1.1), new THREE.MeshBasicMaterial({ color: 0xffe9a0 }), RJ.lamp.length);
@@ -1174,6 +1224,10 @@ const TLM = new THREE.InstancedMesh(new THREE.BoxGeometry(.7, .7, .7), new THREE
 const TLC = [new THREE.Color(0x2bd94a), new THREE.Color(0xffc21a), new THREE.Color(0xff2a2a)];
 setInterval(() => { const t = (performance.now() / 1000) % 24; for (let i = 0; i < TLM.count; i++) { const ph = TLAX[i] ? (t + 12) % 24 : t; TLM.setColorAt(i, TLC[ph < 10 ? 0 : ph < 12 ? 1 : 2]); } if (TLM.instanceColor) TLM.instanceColor.needsUpdate = true; }, 500);
 if (/[?&]dbg/.test(location.search)) window.DBG = { P, LM, toB, groundY, setCam: (d, p) => { camDist = d; if (p != null) P.pitch = p; }, setTime: h => { window.__fixHour = h; } };
+document.querySelectorAll('#mtabs button').forEach(b => b.onclick = () => { mapTab = b.dataset.t; listHot(); });
+/* ---------- tombol alat: ikon + label (label disembunyikan di HP) ---------- */
+function setTool(id, ic, lb) { const b = $(id); if (!b) return; b.innerHTML = ''; const i = document.createElement('span'); i.className = 'ic'; i.textContent = ic; const l = document.createElement('span'); l.className = 'lb'; l.textContent = lb; b.append(i, l); b.title = lb; b.setAttribute('aria-label', lb); }
+[['mapb', '🗺', 'Peta'], ['shopb', '🛒', 'Toko'], ['camb', '🎥', 'Kamera'], ['mode', '🚶', 'Jalan'], ['garb', '🛵', 'Kendaraan'], ['gayab', '👕', 'Gaya']].forEach(a => setTool(...a));
 
 })().catch(e => { const s = document.getElementById('status'); if (s) s.textContent = 'Error: ' + e.message; console.error(e); });
 </script>
