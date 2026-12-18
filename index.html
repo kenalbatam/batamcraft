@@ -200,9 +200,9 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 <script>
 (async function () {
 'use strict';
-const [TER, RJ, DATA] = await Promise.all(['terrain.json', 'roads.json', 'data.json'].map(f => fetch(f).then(r => r.json())));
-const [LUW, LUD, LUA] = await new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data, a = new Uint8Array(im.width * im.height); for (let k = 0; k < a.length; k++) a[k] = Math.round(d[k * 4] / 20); ok([im.width, im.height, a]); }; im.onerror = no; im.src = 'lu.png'; });
-const OSMB = await (async () => { const t = (await fetch('osm/bld.txt').then(r => r.text())).replace(/\s+/g, ''); const bin = Uint8Array.from(atob(t), ch => ch.charCodeAt(0));
+const [TER, RJ, DATA] = await Promise.all(['terrain.json', 'roads.json', 'data.json'].map(f => fetch(f + '?v=7').then(r => r.json())));
+const [LUW, LUD, LUA] = await new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data, a = new Uint8Array(im.width * im.height); for (let k = 0; k < a.length; k++) a[k] = Math.round(d[k * 4] / 20); ok([im.width, im.height, a]); }; im.onerror = no; im.src = 'lu.png?v=7'; });
+const OSMB = await (async () => { const t = (await fetch('osm/bld.txt?v=7').then(r => r.text())).replace(/\s+/g, ''); const bin = Uint8Array.from(atob(t), ch => ch.charCodeAt(0));
   const b = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); let i = 0;
   const vu = () => { let v = 0, s = 0, c; do { c = b[i++]; v += (c & 127) * 2 ** s; s += 7; } while (c >= 128); return v; }, vz = () => { const v = vu(); return v % 2 ? -(v + 1) / 2 : v / 2; };
   const n = vu(), o = { n, x: new Int32Array(n), z: new Int32Array(n), w: new Uint8Array(n), l: new Uint8Array(n), a: new Uint8Array(n), lv: new Uint8Array(n), t: new Uint8Array(n) }; let px = 0, pz = 0;
