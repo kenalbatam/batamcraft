@@ -128,7 +128,7 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 </div>
 <canvas id="radar" width="200" height="200"></canvas>
 <div id="nav"><span id="nava">⬆</span><span id="navt"></span><button id="navx" type="button">✕</button></div>
-<div id="tools"><button id="mode" type="button">🚶 Jalan</button><button id="garb" type="button">🛵 Kendaraanku</button></div>
+<div id="tools"><button id="camb" type="button">🎥 Kamera</button><button id="mode" type="button">🚶 Jalan</button><button id="garb" type="button">🛵 Kendaraanku</button></div>
 <div id="hint"></div>
 <div id="cross"></div>
 <div id="joy"></div><div id="knob"><i></i></div>
@@ -800,7 +800,7 @@ addEventListener('keyup', e => keys[e.code] = false);
 let look = null; canvas.addEventListener('pointerdown', e => { look = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; P.yaw -= (e.clientX - look.x) * .006; P.pitch = Math.max(-1.25, Math.min(.9, P.pitch - (e.clientY - look.y) * .005)); look.x = e.clientX; look.y = e.clientY; });
 canvas.addEventListener('pointerup', e => { if (!look || look.id !== e.pointerId) return; const moved = Math.hypot(e.clientX - look.sx, e.clientY - look.sy), dt = performance.now() - look.t; look = null; if (moved < 10 && dt < 350) act(e.clientX, e.clientY); });
-let camDist = 8; canvas.addEventListener('wheel', e => { camDist = Math.max(4, Math.min(30, camDist * (e.deltaY > 0 ? 1.12 : .89))); }, { passive: true });
+let camDist = 10; $('camb').onclick = () => { camDist = camDist < 12 ? 18 : camDist < 24 ? 32 : 10; flash(camDist > 24 ? 'Kamera jauh' : camDist > 12 ? 'Kamera sedang' : 'Kamera dekat', 1.2); }; canvas.addEventListener('wheel', e => { camDist = Math.max(4, Math.min(40, camDist * (e.deltaY > 0 ? 1.12 : .89))); }, { passive: true });
 const joyEl = $('joy'), knob = $('knob'); let jid = null, jo = null;
 joyEl.addEventListener('pointerdown', e => { jid = e.pointerId; jo = { x: e.clientX, y: e.clientY }; knob.style.display = 'block'; knob.style.left = jo.x + 'px'; knob.style.top = jo.y + 'px'; joyEl.setPointerCapture(jid); });
 joyEl.addEventListener('pointermove', e => { if (e.pointerId !== jid) return; let dx = e.clientX - jo.x, dy = e.clientY - jo.y; const L = Math.hypot(dx, dy), m = 45; if (L > m) { dx *= m / L; dy *= m / L; } knob.querySelector('i').style.transform = `translate(${dx}px,${dy}px)`; joy.x = dx / m; joy.z = dy / m; });
