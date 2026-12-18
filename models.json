@@ -1,0 +1,12 @@
+[
+  {"id": "bukit-klara", "nama": "Welcome to Batam (Bukit Klara)", "file": "20261207_235016_c662e8b811.glb", "lat": 1.121766, "lng": 104.054377, "elev": 0, "heading": 0},
+  {"id": "harris", "nama": "Harris Hotel", "file": "20261119_223319_b7c5c633c7.glb", "lat": 1.1306, "lng": 104.053936, "elev": 0, "heading": 0},
+  {"id": "jpo-megamall", "nama": "JPO Mega Mall", "file": "20261119_235315_bf574a3567.glb", "lat": 1.130059, "lng": 104.055489, "elev": 13.4, "heading": 0},
+  {"id": "laluan-madani", "nama": "Flyover Laluan Madani", "file": "20261201_110358_ff9b4306ed.glb", "lat": 1.12373, "lng": 104.018549, "elev": 0, "heading": 332.55},
+  {"id": "megamall", "nama": "Mega Mall Batam Centre", "file": "20261119_235151_9ea8e1f96d.glb", "lat": 1.129989, "lng": 104.055061, "elev": 0, "heading": 350},
+  {"id": "pollux", "nama": "Meisterstadt Pollux Habibie", "file": "20261119_230048_7db6beaa68.glb", "lat": 1.120673, "lng": 104.045542, "elev": 0, "heading": 32.5},
+  {"id": "mercure", "nama": "Mercure", "file": "20261207_233031_31ff6e930d.glb", "lat": 1.130041, "lng": 104.053104, "elev": 0, "heading": 0},
+  {"id": "masjid-raja-hamidah", "nama": "Masjid Agung Raja Hamidah", "file": "20261119_232143_bd9506e8a5.glb", "lat": 1.126429, "lng": 104.053458, "elev": 0, "heading": 23},
+  {"id": "one-residence", "nama": "One Residence", "file": "20261119_223245_9a63b43449.glb", "lat": 1.13087, "lng": 104.054194, "elev": 0, "heading": 0},
+  {"id": "pelabuhan-bc", "nama": "Pelabuhan Internasional Batam Centre", "file": "20261119_234926_038dd55624.glb", "lat": 1.130091, "lng": 104.055483, "elev": 0, "heading": 0}
+]
