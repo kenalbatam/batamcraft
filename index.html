@@ -93,9 +93,41 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
 #mapc{width:100%;border-radius:14px;display:block;touch-action:manipulation}
 #lead{margin:8px 0 0;padding-left:20px;columns:2;font-size:14px}
 #shopl,#garl{display:grid;gap:8px;margin-top:10px}
-#shopl button,#garl button{background:#fff;border:3px solid #cfdbe4;padding:10px;color:var(--ink);text-align:left}
+#garl button{background:#fff;border:3px solid #cfdbe4;padding:10px;color:var(--ink);text-align:left}
 #bar .kit{width:auto;padding:0 10px;background:#ffd76a;font-size:13px}
 .pill.cn{background:#ffd76a}
+
+#mapm{position:fixed;inset:0;z-index:40;background:#68b2e4;display:none;flex-direction:column}
+#mapm .mtop{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fffaf0;box-shadow:0 2px 0 #0002;flex-wrap:wrap}
+#mapm .mtop b{font:400 20px "Lilita One",sans-serif;color:var(--red)} #mapm .mtop .small{flex:1}
+#mapm .mtop button{min-height:36px;padding:0 12px;background:var(--red);color:#fff}
+#mapc{flex:1;width:100%;min-height:0;touch-action:none;display:block}
+#mapm .mzoom{position:absolute;right:10px;top:70px;display:flex;flex-direction:column;gap:6px}
+#mapm .mzoom button{width:44px;height:44px;background:#fffaf0;box-shadow:0 3px 0 #0003;font-size:20px;padding:0}
+#mapm .mside{position:absolute;left:10px;bottom:10px;width:min(360px,calc(100% - 20px));max-height:34%;overflow:auto;background:#fffaf0f2;border-radius:16px;padding:10px;box-shadow:0 4px 0 #0003}
+#mapm .mside.min{max-height:46px;overflow:hidden}.mst{background:none;box-shadow:none;min-height:0;padding:2px 0;font:900 13px Nunito,sans-serif;color:#36506a;text-align:left;width:100%}
+#hotlist{display:grid;gap:6px;margin-top:6px}
+.hrow{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:2px solid #e3d9c4;border-radius:12px;padding:6px 10px;min-height:0}
+.hrow span{font-size:13px;color:#36506a;font-weight:700}.hrow.on{border-color:var(--red);background:#fff1ee}
+#lead{margin:4px 0 0;padding-left:20px;font-size:13px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#stabs{display:flex;gap:6px;margin:10px 0}#stabs button{flex:1;min-height:40px;background:#efe7d6;font-size:14px}#stabs button.on{background:var(--sun)}
+#shopl{display:grid;gap:8px;max-height:56vh;overflow:auto;margin-top:0}
+.srow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e3d9c4;border-radius:14px;padding:8px 10px}
+.srow>div:first-child{flex:1}.sact{display:flex;flex-direction:column;gap:4px}
+.modal .sact button{min-height:34px;padding:0 10px;font-size:13px;background:var(--sun)}.modal .sact button.g{background:#efe7d6}.modal .sact button.go{background:var(--red);color:#fff}.modal .sact button:disabled{opacity:.5}
+.srow input{flex:1;font:800 16px Nunito,sans-serif;padding:8px 10px;border:2px solid #cfdbe4;border-radius:10px}.srow>button{min-height:38px;padding:0 14px;background:var(--red);color:#fff}
+#bar button{position:relative}#bar button i{position:absolute;right:1px;bottom:0;font:900 10px Nunito,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}#bar button.empty{opacity:.45}
+#hotp{cursor:pointer}
+
+#hud{flex-direction:column}#hud .hl{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:calc(100% - 170px)}
+#hud .hrowx{display:flex;gap:6px}#hud .pill{pointer-events:auto}
+#hotp{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .pill.big{font-size:15px;padding:0 14px}
+#tools{top:auto;bottom:215px}#hud .pill{white-space:nowrap}
+@media(max-width:799px){#hint{top:215px!important}}
+#nav{left:10px;right:auto;top:auto;bottom:140px;transform:none;max-width:calc(100% - 140px)}
+@media(min-width:800px){#hud .hl{max-width:60%}#nav{left:50%;transform:translateX(-50%);top:60px;bottom:auto}#tools{top:32%;bottom:auto}}
 </style>
 </head>
 <body>
@@ -111,20 +143,17 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
   <button id="go" type="button" disabled>MAIN!</button>
   <div id="status">Memuat…</div>
   <ul>
-    <li>Gonggong muncul di tempat berbeda <b>tiap 4 menit</b>. Lihat <b>🗺 Peta</b>, siapa cepat dia dapat!</li>
-    <li>Gonggong = uang. Beli <b>sepeda, motor, mobil, pompong, speedboat</b> di dealer &amp; dermaga</li>
+    <li>Gonggong muncul di kawasan baru <b>tiap 10 menit</b> dan bertahan <b>30 menit</b>. Lihat <b>🗺 Peta</b>, siapa cepat dia dapat!</li>
+    <li>Gonggong = uang. Belanja di <b>🛒 Toko</b>: motor, mobil, perahu, dan material bangunan</li>
     <li>Naik <b>Trans Batam</b> dari halte, jawab kuis di ikon Batam, bangun rumahmu sendiri</li>
     <li>Bagikan peringkatmu di komentar TikTok <b>@kenalbatam</b></li>
   </ul>
   <div class="small" style="margin-top:6px">Garis pantai © kontributor OpenStreetMap. Bangunan kota dibuat otomatis; ikon Batam dibuat mirip aslinya.</div>
 </div></div>
 <div id="hud">
-  <div class="pill sc" id="coins">0 🐚</div>
-  <div class="pill" id="rank">🏆 #-</div>
+  <div class="hl"><div class="hrowx"><div class="pill sc" id="coins">0 🐚</div><div class="pill" id="rank">🏆 #-</div><button class="pill" id="share" type="button">📤</button></div>
   <div class="pill cn" id="hotp"></div>
-  <div class="sp"></div>
-  <button class="pill" id="mapb" type="button">🗺 Peta</button>
-  <button class="pill" id="share" type="button">📤</button>
+  <div class="hrowx"><button class="pill big" id="mapb" type="button">🗺 Peta</button><button class="pill big" id="shopb" type="button">🛒 Toko</button></div></div>
 </div>
 <canvas id="radar" width="200" height="200"></canvas>
 <div id="nav"><span id="nava">⬆</span><span id="navt"></span><button id="navx" type="button">✕</button></div>
@@ -143,12 +172,14 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;cursor:pointe
   <h2 id="qq"></h2><div class="opts" id="qo"></div><div class="fact" id="qf"></div>
   <div class="row"><button id="qx" type="button" class="g">Tutup</button></div>
 </div></div>
-<div class="modal" id="shop"><div class="box"><h2 id="shopt">Toko</h2><div class="small" id="shopc"></div><div id="shopl"></div><div class="row"><button id="shopx" type="button" class="g">Tutup</button></div></div></div>
+<div class="modal" id="shop"><div class="box"><div class="shead"><h2>Toko Batam Craft</h2><div class="pill sc" id="shopc"></div></div>
+  <div id="stabs"><button type="button" data-t="kendaraan">🛵 Kendaraan</button><button type="button" data-t="material">🧱 Material</button><button type="button" data-t="topup">💳 Top Up</button></div>
+  <div id="shopl"></div><div class="row"><button id="shopx" type="button" class="g">Tutup</button></div></div></div>
 <div class="modal" id="garage"><div class="box"><h2>Kendaraanku</h2><div id="garl"></div><div class="row"><button id="garx" type="button" class="g">Tutup</button></div></div></div>
-<div class="modal" id="mapm"><div class="box"><h2>Peta Kota Batam</h2>
-  <div class="small">🟠 gonggong (angka = sisa, 👥 = pemain di sana) · 🛵 dealer · ⛵ dermaga · 🏠 toko bangunan · 🟦 halte · 🟡 kuis. Ketuk tempat untuk jadi tujuan, ketuk area kosong untuk memperbesar.</div>
-  <canvas id="mapc"></canvas><div class="row"><button id="mapout" type="button" class="g">Perkecil</button><button id="mapx" type="button">Tutup</button></div>
-  <h2 style="font-size:20px;margin-top:10px">🏆 Peringkat hari ini</h2><ol id="lead"></ol></div></div>
+<div id="mapm"><div class="mtop"><b>🗺 Peta Kota Batam</b><span class="small">🟠 gonggong · 🟢 pemain · 🔵 halte</span><button id="mapx" type="button">✕ Tutup</button></div>
+  <canvas id="mapc"></canvas>
+  <div class="mzoom"><button id="mapin" type="button">＋</button><button id="mapout" type="button">－</button><button id="mapme" type="button">⌖</button><button id="mapall" type="button">🏝</button></div>
+  <div class="mside"><button type="button" id="mside_t" class="mst">▾ Gonggong terdekat · ketuk untuk jadi tujuan</button><div id="hotlist"></div><div class="small" style="font-weight:900;margin-top:8px">🏆 Peringkat hari ini</div><ol id="lead"></ol></div></div>
 <div class="modal" id="res"><div class="box" id="card"><h2>Peringkatku</h2><img id="rimg" alt="Kartu skor Batam Craft">
   <div class="small" style="margin-top:8px">Tekan lama gambar untuk menyimpan, lalu bagikan di komentar TikTok @kenalbatam.</div>
   <div class="row"><button id="rcopy" type="button">Salin</button><button id="rx" type="button" class="g">Lanjut main</button></div></div></div>
@@ -461,19 +492,8 @@ LM.tanjungriau = kampungTua(103.9330, 1.1005, 'Tanjung Riau', 11);
 LM.tanjunguma = kampungTua(103.9955, 1.1500, 'Tanjung Uma', 12);
 LM.nongsa = at(104.0858, 1.1950); LM.belakangpadang = at(103.8850, 1.1500); LM.punggur = at(104.13267, 1.03548); LM.sekupang = at(103.9312, 1.0990);
 
-/* ---------- toko & halte ---------- */
-const SHOPS = [
-  { id: 'dealer-bc', name: 'Dealer Kendaraan Batam Centre', ll: [104.0500, 1.1280], kind: 'darat' },
-  { id: 'dealer-jodoh', name: 'Dealer Kendaraan Jodoh', ll: [104.0060, 1.1440], kind: 'darat' },
-  { id: 'dealer-batuaji', name: 'Dealer Kendaraan Batu Aji', ll: [103.9560, 1.0480], kind: 'darat' },
-  { id: 'dermaga-sekupang', name: 'Dermaga Perahu Sekupang', ll: [103.9330, 1.0985], kind: 'laut' },
-  { id: 'dermaga-punggur', name: 'Dermaga Perahu Punggur', ll: [104.1315, 1.0360], kind: 'laut' },
-  { id: 'bangunan-tiban', name: 'Toko Bangunan Tiban', ll: [103.9780, 1.1170], kind: 'rumah' }];
-for (const s of SHOPS) { let [x, z] = at(...s.ll); if (s.kind !== 'laut') { const p = nearestFree(x, z); x = p[0]; z = p[1]; } const L = new Build(), y = Math.max(SEA + 1, groundY(x, z)) + 1;
-  const c = s.kind === 'laut' ? 26 : s.kind === 'rumah' ? 30 : 20;
-  L.box(x - 7, y - 3, z - 6, x + 7, y - 1, z + 6, 21); L.shell(x - 6, y, z - 5, x + 6, y + 4, z + 5, 7); L.box(x - 4, y, z + 5, x + 4, y + 3, z + 5, 12); L.box(x - 7, y + 5, z - 6, x + 7, y + 5, z + 6, c); L.box(x - 7, y + 6, z + 5, x + 7, y + 8, z + 6, c);
-  L.commit(1); s.x = x; s.z = z + 9; }
-function nearestFree(x, z) { for (let r = 0; r < 60; r += 2) for (const [a, c] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r]]) { const qx = x + a, qz = z + c; if (!isWater(qx, qz) && nearRoad(qx, qz) > 7 && nearRoad(qx, qz) < 18 && !inExcl(qx, qz)) return [qx, qz]; } return [x, z]; }
+/* ---------- halte ---------- */
+function nearestFree(x, z) { return [x, z]; }
 const HALTES = Object.entries(DATA.halte).map(([k, h]) => { const [x, z] = at(...h.ll); return { k, n: h.n, x, z }; });
 for (const h of HALTES) { const L = new Build(), y = groundY(h.x + 6, h.z) + 1, x = h.x + 6, z = h.z;
   L.box(x - 3, y, z - 1, x - 3, y + 3, z - 1, 21); L.box(x + 3, y, z - 1, x + 3, y + 3, z - 1, 21); L.box(x - 4, y + 4, z - 2, x + 4, y + 4, z + 1, 20); L.box(x - 2, y, z - 1, x + 2, y, z - 1, 5);
@@ -590,9 +610,10 @@ function stepWalk(dt, mx, mz) {
 function jump() { if (RIDE.veh || RIDE.bus) return; if (P.ground) P.vy = 9; else if (P.y < SEA + .6) P.vy = 5; }
 
 /* ---------- kendaraan ---------- */
-const VEH = { sepeda: { n: 'Sepeda', price: 40, sp: 11, land: 1, col: 0x2f6fd0 }, motor: { n: 'Motor', price: 200, sp: 22, land: 1, col: 0xe0403c },
-  mobil: { n: 'Mobil', price: 600, sp: 30, land: 1, col: 0xf2c230 }, pompong: { n: 'Pompong', price: 150, sp: 13, land: 0, col: 0x8b5a2b }, speedboat: { n: 'Speedboat', price: 500, sp: 28, land: 0, col: 0xf3f1ea } };
-function vehModel(type, col) { const g = new THREE.Group(), c = col || VEH[type].col;
+const VEH = { sepeda: { n: 'Sepeda', price: 60, sp: 11, land: 1, col: 0x2f6fd0 }, motor: { n: 'Motor Bebek', price: 300, sp: 20, land: 1, col: 0xe0403c },
+  trail: { n: 'Motor Trail', price: 700, sp: 24, land: 1, col: 0x1f9a55 }, mobil: { n: 'Mobil', price: 1200, sp: 28, land: 1, col: 0xf2c230 }, sport: { n: 'Mobil Sport', price: 3000, sp: 36, land: 1, col: 0xe0403c },
+  pompong: { n: 'Pompong', price: 250, sp: 13, land: 0, col: 0x8b5a2b }, jetski: { n: 'Jet Ski', price: 900, sp: 24, land: 0, col: 0xf2c230 }, speedboat: { n: 'Speedboat', price: 1500, sp: 30, land: 0, col: 0xf3f1ea } };
+function vehModel(type, col) { const g = new THREE.Group(), c = col || VEH[type].col; if (type === 'trail') type = 'motor'; if (type === 'sport') { mk(2.1, .8, 4.4, c, 0, .7, 0, g); mk(1.8, .55, 1.8, 0x1d2a36, 0, 1.35, -.3, g); mk(2.1, .15, .6, 0x222222, 0, 1.2, -2, g); for (const [x, z] of [[-1.05, 1.4], [1.05, 1.4], [-1.05, -1.4], [1.05, -1.4]]) mk(.3, .6, .7, 0x111111, x, .3, z, g); scene.add(g); return g; } if (type === 'jetski') { mk(1.1, .6, 2.8, c, 0, .2, 0, g); mk(.6, .5, .8, 0x222222, 0, .7, -.3, g); mk(.6, .1, .1, 0x333333, 0, 1.1, .5, g); scene.add(g); return g; }
   if (type === 'sepeda') { mk(.15, .9, .15, 0x333333, 0, .45, .7, g); mk(.15, .9, .15, 0x333333, 0, .45, -.7, g); mk(.1, .1, 1.5, c, 0, .9, 0, g); mk(.5, .1, .1, 0x333333, 0, 1.2, .7, g); }
   else if (type === 'motor') { mk(.25, .7, .7, 0x222222, 0, .35, .9, g); mk(.25, .7, .7, 0x222222, 0, .35, -.9, g); mk(.6, .6, 1.9, c, 0, .8, 0, g); mk(.7, .12, .12, 0x333333, 0, 1.3, .9, g); mk(.45, .25, 1, 0x111111, 0, 1.15, -.2, g); }
   else if (type === 'mobil') { mk(2, 1, 4, c, 0, .9, 0, g); mk(1.8, .8, 2.2, 0x2b4a63, 0, 1.75, -.2, g); for (const [x, z] of [[-1, 1.3], [1, 1.3], [-1, -1.3], [1, -1.3]]) mk(.3, .7, .7, 0x222222, x, .35, z, g); mk(.4, .2, .05, 0xffffcc, -.6, .9, 2.01, g); mk(.4, .2, .05, 0xffffcc, .6, .9, 2.01, g); }
@@ -641,32 +662,47 @@ function busTick(dt, t) { for (const b of BUSES) { b.p = routeAt(b.r, t + b.off)
   if (RIDE.bus) { const b = RIDE.bus; P.x = b.p.x; P.z = b.p.z; P.y = b.y + 2; if (b.p.stop && b.p.stop !== RIDE.last) flash('Halte ' + b.p.stop + '. Tekan Turun kalau mau berhenti di sini.'); RIDE.last = b.p.stop; } }
 function nearBus() { let best = null, bd = 7; for (const b of BUSES) if (b.p && b.m) { const d = Math.hypot(b.p.x - P.x, b.p.z - P.z); if (d < bd) { bd = d; best = b; } } return best; }
 
-/* ---------- gonggong rebutan: hotspot berganti tiap 4 menit (sama untuk semua pemain) ---------- */
+/* ---------- gonggong rebutan: tiap 10 menit 3 kawasan baru, tiap kawasan bertahan 30 menit (sama untuk semua pemain) ---------- */
 const PLACES = [['Nagoya', 104.010, 1.1440], ['Jodoh', 104.004, 1.1500], ['Harbour Bay', 103.999, 1.1530], ['Batam Centre', 104.050, 1.1270], ['Bukit Clara', 104.0545, 1.1235], ['Baloi', 104.025, 1.1280],
   ['Bengkong', 104.035, 1.1450], ['Batu Ampar', 104.020, 1.1600], ['Tiban', 103.975, 1.1170], ['Sekupang', 103.948, 1.1200], ['Tanjung Riau', 103.936, 1.1005], ['Batu Aji', 103.958, 1.0480],
   ['Sagulung', 103.985, 1.0400], ['Tembesi', 103.995, 1.0350], ['Tanjung Uncang', 103.930, 1.0480], ['Muka Kuning', 104.024, 1.0700], ['Sei Beduk', 104.062, 1.0850], ['Tanjung Piayu', 104.080, 1.0180],
   ['Kabil', 104.120, 1.0780], ['Punggur', 104.130, 1.0380], ['Batu Besar', 104.125, 1.1450], ['Nongsa', 104.086, 1.1940], ['Hang Nadim', 104.110, 1.1200], ['Barelang', 104.040, 0.9860],
   ['Belakang Padang', 103.886, 1.1500], ['Rempang', 104.120, 0.9000], ['Galang', 104.200, 0.7800]].map(([n, lon, lat]) => { const [x, z] = toB(lon, lat); return { n, x, z }; });
-const SLOT = 240; const HOT = { slot: -1, list: [], items: [] };
+const SLOT = 600, LIFE = 1800, PER = 3, NITEM = 70;
+const HOT = { key: null, list: [], items: [] };
+const PORDER = (() => { const r = rnd(hashStr('urutan-kawasan')), a = PLACES.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; })();
 const taken = new Set(store.get('taken', []));
-function hotSetup(slot) { HOT.slot = slot; const r = rnd(hashStr('gg' + slot)), pool = PLACES.slice(); HOT.list = []; HOT.items = [];
-  for (let i = 0; i < 7; i++) { const p = pool.splice((r() * pool.length) | 0, 1)[0]; HOT.list.push(p); p.left = 0; p.crowd = 0;
-    for (let k = 0; k < 45; k++) { const a = r() * 6.283, d = 6 + r() * 55, x = Math.round(p.x + Math.cos(a) * d), z = Math.round(p.z + Math.sin(a) * d), id = slot + ':' + i + ':' + k;
-      if (isWater(x, z)) continue; const it = { id, x, z, y: null, p, gold: k === 0, got: taken.has(id) }; HOT.items.push(it); if (!it.got) p.left++; } }
-  for (const t of [...taken]) if (!t.startsWith(slot + ':')) taken.delete(t); }
-const GGM = new THREE.InstancedMesh(new THREE.ConeGeometry(.45, .9, 7), new THREE.MeshLambertMaterial({ color: 0xe58a3a }), 400);
-const GOLDM = new THREE.InstancedMesh(new THREE.ConeGeometry(.7, 1.4, 7), new THREE.MeshLambertMaterial({ color: 0xffd23c, emissive: 0x553300 }), 20);
-const BEAM = new THREE.InstancedMesh(new THREE.BoxGeometry(.15, 14, .15), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: .35 }), 400);
+function hotSetup(t) { const s = Math.floor(t / SLOT); if (s === HOT.key) return false; HOT.key = s;
+  const keep = new Map(HOT.list.map(p => [p.id, p])), list = [], items = [];
+  for (let k = s - 2; k <= s; k++) {
+    for (let i = 0; i < PER; i++) { const base = PLACES[PORDER[(k * PER + i) % PORDER.length]], id = k + ':' + i; let p = keep.get(id);
+      if (p) { items.push(...HOT.items.filter(it => it.p === p)); list.push(p); continue; }
+      p = { id, n: base.n, x: base.x, z: base.z, end: k * SLOT + LIFE, left: 0, crowd: 0 }; const q = rnd(hashStr('it-' + id));
+      for (let j = 0; j < NITEM; j++) { const a = q() * 6.283, d = 6 + q() * 75, x = Math.round(p.x + Math.cos(a) * d), z = Math.round(p.z + Math.sin(a) * d), iid = id + ':' + j; if (isWater(x, z)) continue;
+        const it = { id: iid, x, z, y: null, p, gold: j < 3, got: taken.has(iid) }; items.push(it); if (!it.got) p.left++; }
+      list.push(p); } }
+  HOT.list = list; HOT.items = items; for (const id of [...taken]) { const k = +id.split(':')[0]; if (id[0] !== 'a' && k < s - 2) taken.delete(id); } return true; }
+// gonggong pinggir jalan: 2 per chunk tiap jam, supaya selalu ada yang bisa dipungut di perjalanan
+function ambFor(cx, cz, hr) { const r = rnd(hashStr('amb' + hr + ':' + cx + ':' + cz)), out = [];
+  for (let k = 0; k < 8 && out.length < 2; k++) { const x = cx * CS + ((r() * CS) | 0), z = cz * CS + ((r() * CS) | 0); if (isWater(x, z) || !roadAt(x, z)) continue; const id = 'a' + hr + ':' + cx + ':' + cz + ':' + k; out.push({ id, x, z, y: null, gold: false, got: taken.has(id) }); }
+  return out; }
+const GGM = new THREE.InstancedMesh(new THREE.ConeGeometry(.45, .9, 7), new THREE.MeshLambertMaterial({ color: 0xe58a3a }), 500);
+const GOLDM = new THREE.InstancedMesh(new THREE.ConeGeometry(.7, 1.4, 7), new THREE.MeshLambertMaterial({ color: 0xffd23c, emissive: 0x553300 }), 30);
+const BEAM = new THREE.InstancedMesh(new THREE.BoxGeometry(.15, 14, .15), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: .35 }), 500);
 scene.add(GGM, GOLDM, BEAM); const dmy = new THREE.Object3D();
-function hotTick(dt, t) { const slot = Math.floor(t / SLOT); if (slot !== HOT.slot) { hotSetup(slot); flash('🐚 Gonggong melimpah di ' + HOT.list.slice(0, 4).map(p => p.n).join(', ') + '… Buka 🗺 Peta!', 4); }
-  let n = 0, ng = 0; const rad = RIDE.veh ? 3.2 : 1.8;
-  for (const it of HOT.items) { if (it.got) continue; const d = Math.hypot(it.x + .5 - P.x, it.z + .5 - P.z); if (d > 200) continue;
-    if (it.y == null && chunkOf(it.x, it.z)) { const g = groundY(it.x, it.z); it.y = solid(it.x, g + 1, it.z) || solid(it.x, g + 2, it.z) ? topAt(it.x, it.z, g + 1) + 1 : g + 1; if (solid(it.x, it.y, it.z)) { it.got = true; it.p.left--; continue; } }
-    if (it.y == null) continue;
-    if (d < rad && Math.abs(it.y - P.y) < 3) { it.got = true; it.p.left--; taken.add(it.id); const v = it.gold ? 10 : 1; S.coins += v; S.today += v; flash(it.gold ? 'GONGGONG EMAS! +10 🐚' : '+1 🐚', .9); save(); continue; }
+function hotTick(dt, t) { if (hotSetup(t)) flash('🐚 Gonggong baru muncul di ' + HOT.list.slice(-3).map(p => p.n).join(', ') + '! Buka 🗺 Peta.', 4);
+  const hr = Math.floor(t / 3600); let n = 0, ng = 0; const rad = RIDE.veh ? 3.4 : 1.9;
+  const draw = (it) => { const d = Math.hypot(it.x + .5 - P.x, it.z + .5 - P.z); if (d > 200) return;
+    if (it.y == null && chunkOf(it.x, it.z)) { const g = groundY(it.x, it.z); it.y = solid(it.x, g + 1, it.z) || solid(it.x, g + 2, it.z) ? topAt(it.x, it.z, g + 1) + 1 : g + 1; if (solid(it.x, it.y, it.z)) { it.got = true; if (it.p) it.p.left--; return; } }
+    if (it.y == null) return;
+    if (d < rad && Math.abs(it.y - P.y) < 3) { it.got = true; if (it.p) it.p.left--; taken.add(it.id); const v = it.gold ? 10 : 1; S.coins += v; S.today += v; flash(it.gold ? 'GONGGONG EMAS! +10 🐚' : '+1 🐚', .9); save(); return; }
     dmy.position.set(it.x + .5, it.y + .5 + Math.sin(t * 3 + it.x) * .15, it.z + .5); dmy.rotation.set(Math.PI, t * 2, 0); dmy.updateMatrix();
-    if (it.gold && ng < 20) GOLDM.setMatrixAt(ng++, dmy.matrix); else if (n < 400) { GGM.setMatrixAt(n, dmy.matrix); dmy.position.y += 7; dmy.rotation.set(0, 0, 0); dmy.updateMatrix(); BEAM.setMatrixAt(n, dmy.matrix); n++; } }
+    if (it.gold && ng < 30) GOLDM.setMatrixAt(ng++, dmy.matrix); else if (n < 500) { GGM.setMatrixAt(n, dmy.matrix); dmy.position.y += 7; dmy.rotation.set(0, 0, 0); dmy.updateMatrix(); BEAM.setMatrixAt(n, dmy.matrix); n++; } };
+  for (const it of HOT.items) if (!it.got) draw(it);
+  for (const c of CH.values()) { if (c.ambHr !== hr) { c.ambHr = hr; c.amb = ambFor(Math.round((c.data.ox + 1) / CS), Math.round((c.data.oz + 1) / CS), hr); } for (const it of c.amb) if (!it.got) draw(it); }
+  for (const p of HOT.list) if (t > p.end && p.left > 0) p.left = 0;
   GGM.count = n; BEAM.count = n; GOLDM.count = ng; GGM.instanceMatrix.needsUpdate = BEAM.instanceMatrix.needsUpdate = GOLDM.instanceMatrix.needsUpdate = true; }
+const activeHot = () => HOT.list.filter(p => p.left > 0 && nowS() < p.end);
 
 /* ---------- pemain lain (bot) — nanti diganti pemain asli lewat server ---------- */
 const BOTNAMES = ['Ucok_Tiban', 'Mak_Jodoh', 'Bang_Uncang', 'Dedek_Nongsa', 'Ayu_Sekupang', 'Wak_Piayu', 'Rizky_Baloi', 'Sari_BatuAji', 'Atan_Belakang', 'Iwan_Bengkong', 'Putri_Tembesi', 'Andre_Kabil',
@@ -710,40 +746,65 @@ function talk() { if (!near) return; const q = near, L = LOOK[guide], cv = $('qf
   if (S.quiz[q.i] != null) { [...box.children].forEach((x, k) => { x.disabled = true; if (k === q.a) x.className = 'ok'; }); $('qf').textContent = q.f; }
   $('quiz').style.display = 'flex'; }
 
-/* ---------- toko ---------- */
-let nearShop = null;
-function openShop(s) { const box = $('shopl'); box.innerHTML = ''; $('shopt').textContent = s.name; $('shopc').textContent = 'Uangmu: ' + S.coins + ' 🐚';
-  const items = s.kind === 'laut' ? ['pompong', 'speedboat'] : s.kind === 'rumah' ? ['rumah'] : ['sepeda', 'motor', 'mobil'];
-  for (const k of items) { const b = document.createElement('button'); b.type = 'button'; const own = S.owned.includes(k);
-    if (k === 'rumah') { b.textContent = 'Rumah Melayu siap pasang · 250 🐚'; b.onclick = () => { if (S.coins < 250) { flash('Uangnya kurang. Kumpulkan gonggong dulu!'); return; } S.coins -= 250; S.kits = (S.kits || 0) + 1; save(); $('shop').style.display = 'none'; flash('Rumah dibeli! Pilih mode Bangun lalu tekan "Pasang rumah".', 4); }; }
-    else { b.textContent = (own ? '✔ ' : '') + VEH[k].n + ' · ' + (own ? 'sudah punya' : VEH[k].price + ' 🐚'); b.disabled = own;
-      b.onclick = () => { if (S.coins < VEH[k].price) { flash('Uangnya kurang ' + (VEH[k].price - S.coins) + ' 🐚. Cari gonggong dulu!'); return; } S.coins -= VEH[k].price; S.owned.push(k); save(); $('shop').style.display = 'none'; flash(VEH[k].n + ' jadi milikmu! Panggil lewat tombol 🛵 Kendaraanku.', 4); }; }
-    box.appendChild(b); }
-  $('shop').style.display = 'flex'; }
-function openGarage() { const box = $('garl'); box.innerHTML = ''; if (!S.owned.length) { const p = document.createElement('p'); p.textContent = 'Belum punya kendaraan. Beli di Dealer Kendaraan (Batam Centre, Jodoh, Batu Aji) atau Dermaga Perahu (Sekupang, Punggur). Lihat di 🗺 Peta.'; box.appendChild(p); }
+/* ---------- toko (menu) ---------- */
+const MATS = [[1, 'Rumput', 20, 6], [2, 'Tanah', 20, 6], [4, 'Batu', 20, 10], [21, 'Beton', 20, 12], [5, 'Kayu', 20, 12], [16, 'Papan', 20, 14], [7, 'Cat putih', 20, 16], [25, 'Cat krem', 20, 16],
+  [8, 'Cat merah', 20, 16], [9, 'Cat kuning', 20, 16], [26, 'Cat tosca', 20, 16], [20, 'Cat biru', 20, 16], [27, 'Cat merah muda', 20, 16], [12, 'Kaca', 20, 22], [13, 'Genteng', 20, 18], [11, 'Ukiran emas', 10, 60], [17, 'Lampion', 10, 40]];
+const KITS = { melayu: { n: 'Rumah Melayu (panggung)', price: 500 } };
+const TOPUP = [[100, 0, 5000], [200, 20, 10000], [500, 100, 25000], [1000, 300, 50000], [2000, 800, 100000]];
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+S.inv = store.get('inv', null); if (!S.inv) { S.inv = { 5: 40, 16: 40, 13: 30, 7: 40, 12: 10 }; }
+S.kitsOwned = store.get('kits2', {});
+let shopTab = 'kendaraan';
+function shopRow(title, sub, btns) { const row = document.createElement('div'); row.className = 'srow'; const info = document.createElement('div'); const b = document.createElement('b'); b.textContent = title; const s = document.createElement('div'); s.className = 'small'; s.textContent = sub; info.append(b, s); row.appendChild(info);
+  const act = document.createElement('div'); act.className = 'sact'; for (const [label, fn, kind] of btns) { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; if (kind) x.className = kind; if (!fn) x.disabled = true; else x.onclick = fn; act.appendChild(x); } row.appendChild(act); return row; }
+function pay(cost, what) { if (S.coins < cost) { flash('Gonggongmu kurang ' + (cost - S.coins) + ' 🐚. Cari lagi, atau top up.'); return false; } S.coins -= cost; save(); flash(what + ' · -' + cost + ' 🐚'); renderShop(); return true; }
+function renderShop() { const box = $('shopl'); box.innerHTML = ''; $('shopc').textContent = S.coins + ' 🐚';
+  [...document.querySelectorAll('#stabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === shopTab));
+  if (shopTab === 'kendaraan') {
+    for (const k in VEH) { const v = VEH[k], own = S.owned.includes(k), med = v.land ? 'darat' : 'laut';
+      const trade = !own && S.owned.filter(o => VEH[o].land === v.land && VEH[o].price < v.price).sort((a, b) => VEH[b].price - VEH[a].price)[0];
+      const btns = own ? [['Pakai', () => { $('shop').style.display = 'none'; if (RIDE.veh) exitVeh(); summon(k); }, 'go'], ['Jual +' + Math.round(v.price * .6), () => { S.owned = S.owned.filter(o => o !== k); S.coins += Math.round(v.price * .6); const pv = PARKED.findIndex(p => p.type === k); if (pv >= 0) { if (RIDE.veh === PARKED[pv]) exitVeh(); scene.remove(PARKED[pv].m); PARKED.splice(pv, 1); } save(); flash(v.n + ' terjual'); renderShop(); }, 'g']]
+        : [['Beli ' + v.price + ' 🐚', () => { if (pay(v.price, v.n + ' dibeli')) { S.owned.push(k); save(); renderShop(); } }, 'go']];
+      if (trade) { const cost = v.price - Math.round(VEH[trade].price * .6); btns.push(['Tukar ' + VEH[trade].n + ': ' + cost + ' 🐚', () => { if (pay(cost, 'Tukar tambah ' + VEH[trade].n + ' → ' + v.n)) { S.owned = S.owned.filter(o => o !== trade).concat([k]); const pv = PARKED.findIndex(p => p.type === trade); if (pv >= 0) { if (RIDE.veh === PARKED[pv]) exitVeh(); scene.remove(PARKED[pv].m); PARKED.splice(pv, 1); } save(); renderShop(); } }, 'g']); }
+      box.appendChild(shopRow((own ? '✔ ' : '') + v.n, (v.land ? 'Darat' : 'Laut') + ' · laju ' + '★'.repeat(Math.max(1, Math.round(v.sp / 7))), btns)); }
+    const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Tukar tambah: kendaraan lama dihargai 60% dari harga belinya. Perahu hanya bisa dipakai di laut.'; box.appendChild(p); }
+  if (shopTab === 'material') {
+    for (const [id, n, qty, price] of MATS) box.appendChild(shopRow(n + ' ×' + qty, 'Punya: ' + (S.inv[id] || 0) + ' blok', [['Beli ' + price + ' 🐚', () => { if (pay(price, n + ' ×' + qty)) { S.inv[id] = (S.inv[id] || 0) + qty; save(); renderShop(); refreshBar(); } }, 'go']]));
+    for (const k in KITS) box.appendChild(shopRow('🏠 ' + KITS[k].n, 'Langsung berdiri di depanmu. Punya: ' + (S.kitsOwned[k] || 0), [['Beli ' + KITS[k].price + ' 🐚', () => { if (pay(KITS[k].price, KITS[k].n)) { S.kitsOwned[k] = (S.kitsOwned[k] || 0) + 1; save(); renderShop(); } }, 'go']]));
+    const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Material dipakai di mode 🧱 Bangun. Blok yang kamu hancurkan kembali ke tas.'; box.appendChild(p); }
+  if (shopTab === 'topup') {
+    const p = document.createElement('p'); p.className = 'small'; p.textContent = PAY.ready ? 'Pilih paket. Gonggong masuk ke akunmu setelah pembayaran berhasil.' : 'Top up sedang disiapkan. Untuk sekarang, kumpulkan gonggong di kawasan yang ditandai di 🗺 Peta.'; box.appendChild(p);
+    for (const [g, bonus, price] of TOPUP) box.appendChild(shopRow(g + (bonus ? ' + ' + bonus + ' bonus' : '') + ' 🐚', rp(price), [[PAY.ready ? 'Beli' : 'Segera', PAY.ready ? () => PAY.buy(g + bonus, price) : null, 'go']]));
+    const v = document.createElement('div'); v.className = 'srow'; const inp = document.createElement('input'); inp.placeholder = 'Kode voucher'; inp.maxLength = 20; inp.id = 'vcode'; const vb = document.createElement('button'); vb.type = 'button'; vb.textContent = 'Tukar';
+    vb.onclick = () => PAY.ready ? PAY.redeem(inp.value.trim()) : flash('Penukaran voucher aktif setelah login tersedia.'); v.append(inp, vb); box.appendChild(v); } }
+$('shopb').onclick = () => { renderShop(); $('shop').style.display = 'flex'; };
+document.querySelectorAll('#stabs button').forEach(b => b.onclick = () => { shopTab = b.dataset.t; renderShop(); });
+/* Pembayaran & login: diisi setelah akun Firebase dan penyedia pembayaran siap (lihat README). */
+const PAY = { ready: false, buy() {}, redeem() {} };
+function openGarage() { const box = $('garl'); box.innerHTML = ''; if (!S.owned.length) { const p = document.createElement('p'); p.textContent = 'Belum punya kendaraan. Beli di 🛒 Toko → Kendaraan.'; box.appendChild(p); }
   for (const k of S.owned) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Pakai ' + VEH[k].n; b.onclick = () => { if (RIDE.veh) exitVeh(); summon(k); }; box.appendChild(b); }
   $('garage').style.display = 'flex'; }
 
 /* ---------- bangun ---------- */
-let mode = 0, sel = 0; const PALETTE = [7, 25, 8, 9, 26, 12, 13, 5, 16, 1, 21, 20];
+let mode = 0, sel = 0; const PALETTE = [5, 16, 7, 25, 8, 9, 26, 20, 27, 12, 13, 4, 21, 2, 1, 11, 17];
 const ray = new THREE.Raycaster();
 function pick(cx, cy) { ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), camera); const o = ray.ray.origin, d = ray.ray.direction;
   let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z); const sx = Math.sign(d.x), sy = Math.sign(d.y), sz = Math.sign(d.z), tdx = Math.abs(1 / d.x), tdy = Math.abs(1 / d.y), tdz = Math.abs(1 / d.z);
   let tmx = (sx > 0 ? x + 1 - o.x : o.x - x) * tdx, tmy = (sy > 0 ? y + 1 - o.y : o.y - y) * tdy, tmz = (sz > 0 ? z + 1 - o.z : o.z - z) * tdz, face = null, t = 0;
   while (t < 40) { if (solid(x, y, z) && t > .1) return { x, y, z, face }; if (tmx < tmy && tmx < tmz) { x += sx; t = tmx; tmx += tdx; face = [-sx, 0, 0]; } else if (tmy < tmz) { y += sy; t = tmy; tmy += tdy; face = [0, -sy, 0]; } else { z += sz; t = tmz; tmz += tdz; face = [0, 0, -sz]; } } return null; }
 function act(cx, cy) { if (!mode) return; const h = pick(cx, cy); if (!h) return; if (inExcl(h.x, h.z)) { flash('Ikon Batam tidak boleh diubah. Bangun di tempat lain ya!'); return; }
-  if (mode === 2) { if (h.y <= 2) return; setBlock(h.x, h.y, h.z, 0); } else { const x = h.x + h.face[0], y = h.y + h.face[1], z = h.z + h.face[2]; if (Math.abs(x + .5 - P.x) < .8 && Math.abs(z + .5 - P.z) < .8 && y >= Math.floor(P.y) - 1 && y <= P.y + 1.7) return; setBlock(x, y, z, PALETTE[sel]); } }
-function placeHouse() { if (!S.kits) { flash('Beli dulu Rumah Melayu di Toko Bangunan Tiban.'); return; } const fx = Math.round(P.x + Math.sin(P.yaw + Math.PI) * 9), fz = Math.round(P.z + Math.cos(P.yaw + Math.PI) * 9);
+  if (mode === 2) { if (h.y <= 2) return; const b = blockAt(h.x, h.y, h.z); setBlock(h.x, h.y, h.z, 0); if (b && b !== 18) { const k = b === 1 ? 2 : b; S.inv[k] = (S.inv[k] || 0) + 1; save(); refreshBar(); } }
+  else { const id = PALETTE[sel]; if (!(S.inv[id] > 0)) { flash('Stok ' + B[id][0] + ' habis. Beli di 🛒 Toko → Material.'); return; } const x = h.x + h.face[0], y = h.y + h.face[1], z = h.z + h.face[2]; if (Math.abs(x + .5 - P.x) < .8 && Math.abs(z + .5 - P.z) < .8 && y >= Math.floor(P.y) - 1 && y <= P.y + 1.7) return; setBlock(x, y, z, id); S.inv[id]--; save(); refreshBar(); } }
+function placeHouse() { if (!(S.kitsOwned.melayu > 0)) { flash('Beli dulu Rumah Melayu di 🛒 Toko → Material.'); return; } const fx = Math.round(P.x + Math.sin(P.yaw + Math.PI) * 9), fz = Math.round(P.z + Math.cos(P.yaw + Math.PI) * 9);
   if (inExcl(fx, fz) || isWater(fx, fz)) { flash('Cari lahan kosong yang bukan laut atau ikon Batam.'); return; } const y = topAt(fx, fz, P.y + 6) + 1, set = (x, yy, z, b) => setBlockQuiet(fx + x, y + yy, fz + z, b);
   for (let a = -4; a <= 4; a++) for (let c = -4; c <= 4; c++) { for (const [px, pz] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) if (a === px && c === pz) for (let k = 0; k < 2; k++) set(a, k, c, 5); set(a, 2, c, 16); }
   for (let k = 3; k <= 5; k++) for (let a = -4; a <= 4; a++) for (let c = -4; c <= 4; c++) if (Math.abs(a) === 4 || Math.abs(c) === 4) set(a, k, c, (k === 4 && (a === 0 || c === 0)) ? 12 : 9);
   set(0, 3, 4, 0); set(0, 4, 4, 0); for (let k = 0; k < 4; k++) for (let a = -5 + k; a <= 5 - k; a++) for (let c = -5 + k; c <= 5 - k; c++) set(a, 6 + k, c, k === 3 ? 8 : 13);
-  for (let a = -1; a <= 1; a++) set(a, 1, 5, 5); S.kits--; save(); setBlock(fx, y + 9, fz, 8); flash('Rumah Melayu berdiri! Selamat datang di rumahmu.'); }
+  for (let a = -1; a <= 1; a++) set(a, 1, 5, 5); S.kitsOwned.melayu--; save(); setBlock(fx, y + 9, fz, 8); flash('Rumah Melayu berdiri! Selamat datang di rumahmu.'); }
 function setBlockQuiet(x, y, z, b) { EDITS.set(ekey(x, y, z), b); for (const c of CH.values()) { const lx = x - c.data.ox, lz = z - c.data.oz; if (lx >= 0 && lz >= 0 && lx < CB && lz < CB && y > 0 && y < H) { c.data.A[(y * CB + lz) * CB + lx] = b; c.dirty = true; } } }
 
 /* ---------- simpan, kartu skor ---------- */
-function save() { store.set('coins', S.coins); store.set('owned', S.owned); store.set('quiz', S.quiz); store.set('kits', S.kits || 0); store.set('taken', [...taken]); store.set('today', { d: WIB().toISOString().slice(0, 10), n: S.today }); }
-S.kits = store.get('kits', 0);
+function save() { store.set('coins', S.coins); store.set('owned', S.owned); store.set('quiz', S.quiz); store.set('inv', S.inv); store.set('kits2', S.kitsOwned); store.set('taken', [...taken]); store.set('today', { d: WIB().toISOString().slice(0, 10), n: S.today }); }
 let RES_TXT = '';
 function shareCard() { const { rank } = board(), c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, '#0b4f7a'); gr.addColorStop(1, '#1b86c8'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1080);
@@ -759,33 +820,55 @@ function shareCard() { const { rank } = board(), c = document.createElement('can
 const NAV = { target: null, name: '' };
 const mapBase = document.createElement('canvas'); mapBase.width = GW; mapBase.height = GD;
 { const g = mapBase.getContext('2d'), im = g.createImageData(GW, GD); for (let i = 0; i < GW * GD; i++) { const land = SD[i] > 0, h = HM[i] - 20, k = i * 4;
-    const c = land ? [96 + Math.min(80, h), 170 + Math.min(50, h * .6), 90] : [27, 110, 180]; im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255; } g.putImageData(im, 0, 0); }
-const m2c = (x, z, W_, H_) => [x / WB * W_, z / DB * H_];
-function drawMap(cv, cx, cz, span, full) { const g = cv.getContext('2d'), W_ = cv.width, H_ = cv.height; g.fillStyle = '#1b6eb4'; g.fillRect(0, 0, W_, H_);
-  const sc = W_ / span, X = x => (x - cx) * sc + W_ / 2, Z = z => (z - cz) * sc + H_ / 2;
+    const c = land ? [120 + Math.min(70, h * .8), 190 + Math.min(40, h * .4), 110] : [104, 178, 228]; im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255; } g.putImageData(im, 0, 0); }
+function drawMap(cv, cx, cz, span, full) { const g = cv.getContext('2d'), W_ = cv.width, H_ = cv.height; g.fillStyle = '#68b2e4'; g.fillRect(0, 0, W_, H_);
+  const sc = W_ / span, X = x => (x - cx) * sc + W_ / 2, Z = z => (z - cz) * sc + H_ / 2, t = nowS(), dpr = full ? (cv._dpr || 1) : 1;
   g.imageSmoothingEnabled = true; g.drawImage(mapBase, X(0), Z(0), WB * sc, DB * sc);
-  g.strokeStyle = '#f4f1e6'; g.lineWidth = Math.max(1, sc * 6); g.lineCap = 'round'; g.beginPath(); for (const s of SEGS) { g.moveTo(X(s.ax), Z(s.az)); g.lineTo(X(s.bx), Z(s.bz)); } g.stroke();
-  if (full) { for (const s of SHOPS) { g.font = '20px sans-serif'; g.textAlign = 'center'; g.fillText(s.kind === 'laut' ? '⛵' : s.kind === 'rumah' ? '🏠' : '🛵', X(s.x), Z(s.z) + 7); }
-    g.fillStyle = '#1f6fd0'; for (const h of HALTES) { g.fillRect(X(h.x) - 3, Z(h.z) - 3, 6, 6); }
-    for (const q of QUIZ) { g.fillStyle = S.quiz[q.i] != null ? '#2bb673' : '#ffc93c'; g.beginPath(); g.arc(X(q.at[0]), Z(q.at[1]), 5, 0, 7); g.fill(); } }
-  for (const p of HOT.list) { const r = Math.max(5, Math.sqrt(p.left) * (full ? 3.2 : 1.6)); g.fillStyle = 'rgba(255,170,60,.85)'; g.beginPath(); g.arc(X(p.x), Z(p.z), r, 0, 7); g.fill();
-    if (full) { g.fillStyle = '#14202b'; g.font = '800 13px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('🐚' + p.left + ' · 👥' + p.crowd, X(p.x), Z(p.z) - r - 4); g.fillText(p.n, X(p.x), Z(p.z) + r + 13); } }
-  g.fillStyle = '#7ef08a'; for (const b of BOTS) g.fillRect(X(b.x) - 2, Z(b.z) - 2, 4, 4);
-  if (NAV.target) { g.strokeStyle = '#e0403c'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(P.x), Z(P.z)); g.lineTo(X(NAV.target[0]), Z(NAV.target[1])); g.stroke(); g.setLineDash([]); }
-  g.save(); g.translate(X(P.x), Z(P.z)); g.rotate(-P.yaw + Math.PI); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -9); g.lineTo(7, 7); g.lineTo(-7, 7); g.closePath(); g.fill(); g.fillStyle = '#e0403c'; g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 4); g.lineTo(-4, 4); g.closePath(); g.fill(); g.restore();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = '#8a8f98'; g.lineWidth = Math.max(2 * dpr, sc * 9); g.beginPath(); for (const s of SEGS) { g.moveTo(X(s.ax), Z(s.az)); g.lineTo(X(s.bx), Z(s.bz)); } g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1 * dpr, sc * 6); g.stroke();
+  if (full) { g.textAlign = 'center'; g.font = `700 ${11 * dpr}px Nunito, sans-serif`; g.fillStyle = 'rgba(20,32,43,.55)'; if (sc > .02) for (const p of PLACES) g.fillText(p.n, X(p.x), Z(p.z) + 22 * dpr);
+    g.fillStyle = '#1f6fd0'; if (sc > .04) for (const h of HALTES) { g.beginPath(); g.arc(X(h.x), Z(h.z), 3.5 * dpr, 0, 7); g.fill(); }
+    for (const q of QUIZ) { g.font = `${14 * dpr}px sans-serif`; g.fillText(S.quiz[q.i] != null ? '✅' : '❓', X(q.at[0]), Z(q.at[1]) + 5 * dpr); } }
+  g.fillStyle = 'rgba(60,200,90,.9)'; for (const b of BOTS) { g.beginPath(); g.arc(X(b.x), Z(b.z), (full ? 3 : 2.2) * dpr, 0, 7); g.fill(); }
+  for (const p of activeHot()) { const r = (full ? 7 + Math.sqrt(p.left) * 1.6 : 4 + Math.sqrt(p.left) * .9) * dpr, x = X(p.x), z = Z(p.z), urgent = p.end - t < 300;
+    g.fillStyle = urgent ? 'rgba(224,64,60,.9)' : 'rgba(255,150,40,.92)'; g.strokeStyle = '#fff'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); g.stroke();
+    if (full) { g.fillStyle = '#fff'; g.font = `900 ${11 * dpr}px Nunito, sans-serif`; g.textAlign = 'center'; g.fillText(String(p.left), x, z + 4 * dpr);
+      const lab = p.n + ' · ' + Math.ceil((p.end - t) / 60) + ' mnt' + (p.crowd ? ' · 👥' + p.crowd : ''); g.font = `800 ${12 * dpr}px Nunito, sans-serif`; const w = g.measureText(lab).width + 10 * dpr;
+      g.fillStyle = 'rgba(20,32,43,.85)'; g.fillRect(x - w / 2, z - r - 22 * dpr, w, 17 * dpr); g.fillStyle = '#fff'; g.fillText(lab, x, z - r - 9 * dpr); } }
+  if (NAV.target) { g.strokeStyle = '#e0403c'; g.lineWidth = 3 * dpr; g.setLineDash([8 * dpr, 6 * dpr]); g.beginPath(); g.moveTo(X(P.x), Z(P.z)); g.lineTo(X(NAV.target[0]), Z(NAV.target[1])); g.stroke(); g.setLineDash([]);
+    g.font = `${20 * dpr}px sans-serif`; g.textAlign = 'center'; g.fillText('📍', X(NAV.target[0]), Z(NAV.target[1])); }
+  const s = (full ? 1.4 : 1) * dpr; g.save(); g.translate(X(P.x), Z(P.z)); g.rotate(Math.PI - P.yaw); g.scale(s, s); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -10); g.lineTo(8, 8); g.lineTo(-8, 8); g.closePath(); g.fill();
+  g.fillStyle = '#e0403c'; g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.restore();
   return { X, Z, sc }; }
-let mapView = null;
-function openMap() { const cv = $('mapc'), w = Math.min(innerWidth - 24, 900), h = Math.min(innerHeight - 140, 900); cv.width = w; cv.height = h; mapView = { cx: WB / 2, cz: DB / 2.2, span: WB * 1.05 }; renderMap(); $('mapm').style.display = 'flex';
-  const b = board(), ul = $('lead'); ul.innerHTML = ''; b.all.slice(0, 8).forEach((e, i) => { const li = document.createElement('li'); li.textContent = (i + 1) + '. ' + e.n + ' — ' + e.score + ' 🐚'; if (e.me) li.style.fontWeight = '900'; ul.appendChild(li); });
-  if (b.rank > 8) { const li = document.createElement('li'); li.textContent = b.rank + '. ' + (S.name || 'Kamu') + ' (kamu) — ' + S.today + ' 🐚'; li.style.fontWeight = '900'; ul.appendChild(li); } }
-function renderMap() { const cv = $('mapc'); mapView.f = drawMap(cv, mapView.cx, mapView.cz, mapView.span, true); }
-$('mapc').addEventListener('click', e => { const r = e.target.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, f = mapView.f; let best = null, bd = 26;
-  const cand = HOT.list.map(p => [p.x, p.z, '🐚 ' + p.n]).concat(SHOPS.map(s => [s.x, s.z, s.name]), HALTES.map(h => [h.x, h.z, 'Halte ' + h.n]), QUIZ.map(q => [q.at[0], q.at[1], q.place]));
-  for (const c of cand) { const d = Math.hypot(f.X(c[0]) - mx, f.Z(c[1]) - my); if (d < bd) { bd = d; best = c; } }
-  if (best) { NAV.target = [best[0], best[1]]; NAV.name = best[2]; flash('Tujuan: ' + best[2]); renderMap(); } else { mapView.cx = (mx - cv0(r).w / 2) / f.sc + mapView.cx; mapView.cz = (my - cv0(r).h / 2) / f.sc + mapView.cz; mapView.span /= 1.8; renderMap(); } });
-const cv0 = r => ({ w: r.width, h: r.height });
-$('mapout').onclick = () => { mapView.span = Math.min(WB * 1.05, mapView.span * 1.8); if (mapView.span > WB) { mapView.cx = WB / 2; mapView.cz = DB / 2.2; } renderMap(); };
-$('mapx').onclick = () => $('mapm').style.display = 'none'; $('mapb').onclick = openMap; $('navx').onclick = () => { NAV.target = null; $('nav').style.display = 'none'; };
+const MV = { cx: 0, cz: 0, span: 3000, f: null, ptr: new Map(), moved: 0 };
+function mapSize() { const cv = $('mapc'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); cv._dpr = d; }
+function renderMap() { MV.f = drawMap($('mapc'), MV.cx, MV.cz, MV.span, true); }
+function openMap() { $('mapm').style.display = 'flex'; mapSize(); MV.cx = P.x; MV.cz = P.z; MV.span = 5000; renderMap(); listHot(); }
+function listHot() { const box = $('hotlist'); box.innerHTML = ''; const t = nowS(), L = activeHot().map(p => ({ p, d: Math.hypot(p.x - P.x, p.z - P.z) })).sort((a, b) => a.d - b.d);
+  if (!L.length) { box.textContent = 'Belum ada gonggong. Kawasan baru muncul tiap 10 menit.'; return; }
+  for (const { p, d } of L) { const row = document.createElement('button'); row.type = 'button'; row.className = 'hrow' + (NAV.target && NAV.name === '🐚 ' + p.n ? ' on' : '');
+    const a = document.createElement('b'); a.textContent = '🐚 ' + p.n; const s = document.createElement('span'); s.textContent = p.left + ' sisa · ' + Math.ceil((p.end - t) / 60) + ' mnt · ' + fmtKm(d) + (p.crowd ? ' · 👥 ' + p.crowd : '');
+    row.append(a, s); row.onclick = () => { NAV.target = [p.x, p.z]; NAV.name = '🐚 ' + p.n; MV.cx = p.x; MV.cz = p.z; MV.span = Math.min(MV.span, 2500); renderMap(); listHot(); flash('Tujuan: ' + p.n); }; box.appendChild(row); }
+  const b = board(), ul = $('lead'); ul.innerHTML = ''; b.all.slice(0, 5).forEach((e, i) => { const li = document.createElement('li'); li.textContent = (i + 1) + '. ' + e.n + ' — ' + e.score + ' 🐚'; if (e.me) li.style.fontWeight = '900'; ul.appendChild(li); });
+  if (b.rank > 5) { const li = document.createElement('li'); li.textContent = b.rank + '. ' + (S.name || 'Kamu') + ' (kamu) — ' + S.today + ' 🐚'; li.style.fontWeight = '900'; ul.appendChild(li); } }
+{ const cv = $('mapc');
+  cv.addEventListener('pointerdown', e => { MV.ptr.set(e.pointerId, [e.clientX, e.clientY]); MV.moved = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { const old = MV.ptr.get(e.pointerId); if (!old) return; const d = cv._dpr || 1;
+    if (MV.ptr.size === 1) { MV.cx -= (e.clientX - old[0]) * d / MV.f.sc; MV.cz -= (e.clientY - old[1]) * d / MV.f.sc; MV.moved += Math.abs(e.clientX - old[0]) + Math.abs(e.clientY - old[1]); }
+    else { const other = [...MV.ptr.entries()].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(old[0] - other[0], old[1] - other[1]), d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]); if (d0 > 0) MV.span = Math.max(300, Math.min(WB * 1.2, MV.span * d0 / d1)); MV.moved += 99; }
+    MV.ptr.set(e.pointerId, [e.clientX, e.clientY]); renderMap(); });
+  const up = e => { if (!MV.ptr.has(e.pointerId)) return; MV.ptr.delete(e.pointerId); if (MV.moved > 8) return;
+    const r = cv.getBoundingClientRect(), d = cv._dpr || 1, mx = (e.clientX - r.left) * d, my = (e.clientY - r.top) * d, f = MV.f; let best = null, bd = 30 * d;
+    const cand = activeHot().map(p => [p.x, p.z, '🐚 ' + p.n]).concat(HALTES.map(h => [h.x, h.z, 'Halte ' + h.n]), QUIZ.map(q => [q.at[0], q.at[1], q.place]));
+    for (const c of cand) { const dd = Math.hypot(f.X(c[0]) - mx, f.Z(c[1]) - my); if (dd < bd) { bd = dd; best = c; } }
+    if (best) { NAV.target = [best[0], best[1]]; NAV.name = best[2]; flash('Tujuan: ' + best[2]); renderMap(); listHot(); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => MV.ptr.delete(e.pointerId));
+  cv.addEventListener('wheel', e => { e.preventDefault(); MV.span = Math.max(300, Math.min(WB * 1.2, MV.span * (e.deltaY > 0 ? 1.2 : .83))); renderMap(); }, { passive: false }); }
+$('mapin').onclick = () => { MV.span = Math.max(300, MV.span / 1.6); renderMap(); }; $('mapout').onclick = () => { MV.span = Math.min(WB * 1.2, MV.span * 1.6); renderMap(); };
+$('mapme').onclick = () => { MV.cx = P.x; MV.cz = P.z; renderMap(); }; $('mapall').onclick = () => { MV.cx = WB / 2; MV.cz = DB / 2.3; MV.span = WB * 1.05; renderMap(); };
+$('mapx').onclick = () => $('mapm').style.display = 'none'; $('mside_t').onclick = () => { const m = document.querySelector('#mapm .mside'); m.classList.toggle('min'); $('mside_t').textContent = (m.classList.contains('min') ? '▸' : '▾') + ' Gonggong terdekat · ketuk untuk jadi tujuan'; }; $('mapb').onclick = openMap; $('navx').onclick = () => { NAV.target = null; $('nav').style.display = 'none'; };
+addEventListener('resize', () => { if ($('mapm').style.display === 'flex') { mapSize(); renderMap(); } });
 
 /* ---------- siang-malam (jam WIB) ---------- */
 const SKY_D = new THREE.Color(0x8fd3f4), SKY_E = new THREE.Color(0xf0a070), SKY_N = new THREE.Color(0x0f1e40);
@@ -808,8 +891,7 @@ const joyEnd = e => { if (e.pointerId !== jid) return; jid = null; joy = { x: 0,
 joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercancel', joyEnd);
 $('jump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
 function rideBtn() { if (RIDE.veh) { exitVeh(); return; } if (RIDE.bus) { const b = RIDE.bus; RIDE.bus = null; P.x = b.p.x + Math.cos(b.p.h) * 3; P.z = b.p.z - Math.sin(b.p.h) * 3; P.y = topAt(P.x, P.z, b.y + 4) + 1.1; flash(b.p.stop ? 'Turun di Halte ' + b.p.stop : 'Turun dari bus'); return; }
-  const pv = PARKED.find(v => Math.hypot(v.x - P.x, v.z - P.z) < 4); if (pv) { enterVeh(pv); return; } const b = nearBus(); if (b) { RIDE.bus = b; flash('Naik Trans Batam Koridor ' + b.r.id + ': ' + b.r.name, 3.5); return; }
-  if (nearShop) openShop(nearShop); }
+  const pv = PARKED.find(v => Math.hypot(v.x - P.x, v.z - P.z) < 4); if (pv) { enterVeh(pv); return; } const b = nearBus(); if (b) { RIDE.bus = b; flash('Naik Trans Batam Koridor ' + b.r.id + ': ' + b.r.name, 3.5); return; } }
 $('ride').onclick = rideBtn; $('talk').onclick = talk; $('qx').onclick = () => $('quiz').style.display = 'none';
 $('garb').onclick = openGarage; $('garx').onclick = () => $('garage').style.display = 'none'; $('shopx').onclick = () => $('shop').style.display = 'none';
 $('share').onclick = shareCard; $('rx').onclick = () => $('res').style.display = 'none';
@@ -817,14 +899,17 @@ $('rcopy').onclick = () => { try { navigator.clipboard.writeText(RES_TXT).then((
 function cycleMode() { mode = (mode + 1) % 3; const b = $('mode'); b.textContent = ['🚶 Jalan', '🧱 Bangun', '⛏ Hancur'][mode]; $('bar').style.display = mode === 1 ? 'flex' : 'none'; $('cross').style.display = mode ? 'block' : 'none';
   flash(['Mode jalan-jalan', 'Ketuk tanah/blok untuk menaruh blok. Punya Rumah Melayu? Tekan "Pasang rumah".', 'Ketuk blok untuk menghancurkan'][mode]); }
 $('mode').onclick = cycleMode;
-{ const bar = $('bar'); PALETTE.forEach((b, i) => { const e = document.createElement('button'); e.type = 'button'; e.style.background = '#' + B[b][1].toString(16).padStart(6, '0'); e.title = B[b][0]; e.onclick = () => { sel = i; [...bar.children].forEach((c, k) => c.classList.toggle('on', k === i)); }; bar.appendChild(e); });
-  const h = document.createElement('button'); h.type = 'button'; h.className = 'kit'; h.textContent = '🏠 Pasang rumah'; h.onclick = placeHouse; bar.appendChild(h); bar.children[0].classList.add('on'); }
+function refreshBar() { const bar = $('bar'); bar.innerHTML = ''; PALETTE.forEach((b, i) => { const e = document.createElement('button'); e.type = 'button'; e.style.background = '#' + B[b][1].toString(16).padStart(6, '0'); e.title = B[b][0]; const n = document.createElement('i'); n.textContent = S.inv[b] || 0; e.appendChild(n); if (i === sel) e.classList.add('on'); if (!(S.inv[b] > 0)) e.classList.add('empty');
+    e.onclick = () => { sel = i; refreshBar(); }; bar.appendChild(e); });
+  const h = document.createElement('button'); h.type = 'button'; h.className = 'kit'; h.textContent = '🏠 Pasang rumah (' + (S.kitsOwned.melayu || 0) + ')'; h.onclick = placeHouse; bar.appendChild(h); }
+refreshBar();
 
 /* ---------- mulai ---------- */
 previewCanvas($('pvN'), 'n'); previewCanvas($('pvT'), 't');
 $('chN').onclick = () => { S.who = 'n'; $('chN').classList.add('on'); $('chT').classList.remove('on'); };
 $('chT').onclick = () => { S.who = 't'; $('chT').classList.add('on'); $('chN').classList.remove('on'); };
 { const nm = store.get('name', ''); if (nm) $('nm').value = nm; }
+$('hotp').onclick = () => openMap();
 $('go').onclick = () => { S.name = ($('nm').value || '').trim().slice(0, 16) || (S.who === 't' ? 'Bang Tam' : 'Kak Nala'); store.set('name', S.name); guide = S.who === 'n' ? 't' : 'n';
   player = makeAvatar(S.who); player.scale.setScalar(.9); scene.add(player); $('start').style.display = 'none'; ['hud', 'tools', 'ctl', 'radar', 'joy'].forEach(id => $(id).style.display = ''); S.started = true;
   P.y = topAt(P.x, P.z, H - 1) + 1.2; flash(`Halo ${S.name}! Gonggong tersebar di Kota Batam. Buka 🗺 Peta untuk lihat tempat yang paling banyak gonggongnya.`, 5); };
@@ -847,15 +932,14 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
     const cd = RIDE.bus || RIDE.veh ? Math.max(camDist, 12) : camDist; let dist = cd; for (let k = .6; k <= cd; k += .4) { const q = eye.clone().addScaledVector(dir, -k); if (solid(q.x, q.y, q.z)) { dist = k - .4; break; } }
     const cp = eye.clone().addScaledVector(dir, -dist); cp.y += .5; camera.position.lerp(cp, Math.min(1, dt * 12)); camera.lookAt(eye.clone().addScaledVector(dir, 2));
     quizTick();
-    nearShop = SHOPS.find(s => Math.hypot(s.x - P.x, s.z - P.z) < 7) || null;
     const pv = PARKED.find(v => Math.hypot(v.x - P.x, v.z - P.z) < 4), nb = !RIDE.veh && !RIDE.bus ? nearBus() : null, rb = $('ride');
-    rb.textContent = RIDE.veh ? 'Turun' : RIDE.bus ? (RIDE.bus.p.stop ? 'Turun di ' + RIDE.bus.p.stop : 'Turun') : pv ? 'Naik ' + VEH[pv.type].n : nb ? 'Naik bus ' + nb.r.id : nearShop ? 'Masuk toko' : '';
+    rb.textContent = RIDE.veh ? 'Turun' : RIDE.bus ? (RIDE.bus.p.stop ? 'Turun di ' + RIDE.bus.p.stop : 'Turun') : pv ? 'Naik ' + VEH[pv.type].n : nb ? 'Naik bus ' + nb.r.id : '';
     rb.style.display = rb.textContent ? 'block' : 'none'; $('talk').style.display = near ? 'block' : 'none';
-    if ((slow += dt) > .25) { slow = 0; $('coins').textContent = S.coins + ' 🐚'; const b = board(); $('rank').textContent = '🏆 #' + b.rank; const top = HOT.list.slice().sort((a, c) => c.left - a.left)[0];
-      $('hotp').textContent = top ? '🔥 ' + top.n + ' · ' + top.left + ' 🐚 · ' + Math.ceil(SLOT - (t % SLOT)) + ' dtk' : '';
+    if ((slow += dt) > .25) { slow = 0; $('coins').textContent = S.coins + ' 🐚'; const b = board(); $('rank').textContent = '🏆 #' + b.rank; const ah = activeHot().map(p => [p, Math.hypot(p.x - P.x, p.z - P.z)]).sort((a, c) => a[1] - c[1])[0];
+      $('hotp').textContent = ah ? '🔥 ' + ah[0].n + ' · ' + ah[0].left + ' 🐚 · ' + fmtKm(ah[1]) : '🐚 menunggu gonggong baru';
       drawMap($('radar'), P.x, P.z, 700, false); skyTick(); save();
       if (NAV.target) { const dx = NAV.target[0] - P.x, dz = NAV.target[1] - P.z, d = Math.hypot(dx, dz); $('nav').style.display = 'flex'; $('navt').textContent = NAV.name + ' · ' + fmtKm(d);
-        const ang = Math.atan2(dx, -dz) + P.yaw - Math.PI * 0; $('nava').style.transform = `rotate(${(Math.atan2(dx, dz) - (P.yaw + Math.PI)) * -180 / Math.PI + 180}deg)`; if (d < 10) { flash('Sampai di ' + NAV.name + '!'); NAV.target = null; $('nav').style.display = 'none'; } } }
+        const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw), ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz); $('nava').style.transform = `rotate(${ang * 180 / Math.PI}deg)`; if (d < 10) { flash('Sampai di ' + NAV.name + '!'); NAV.target = null; $('nav').style.display = 'none'; } } }
   } else { orbit += dt * .12; const cx = LM.ferry[0] + Math.cos(orbit) * 90, cz = LM.ferry[1] + 40 + Math.sin(orbit) * 90; camera.position.set(cx, SEA + 70, cz); camera.lookAt(LM.ferry[0], SEA + 10, LM.ferry[1] + 40); }
   sea.position.set(camera.position.x, SEA + .82, camera.position.z);
   if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').style.opacity = 0; }
