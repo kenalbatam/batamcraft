@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cover paket gonggong</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0b4f7a,#1b86c8 60%,#3cb371);font-family:Nunito,sans-serif;color:#fff}
+.sq{position:relative;width:100vw;height:100vh;overflow:hidden;background:linear-gradient(170deg,#7cc8f0 0%,#bfe6fa 48%,#1b86c8 48%,#0b4f7a 100%)}
+.sun{position:absolute;right:8%;top:7%;width:16%;aspect-ratio:1;border-radius:50%;background:#ffd23c;box-shadow:0 0 0 1.4vmin #ffe58a88}
+.island{position:absolute;left:-6%;right:-6%;top:43%;height:12%;background:#3cb371;clip-path:polygon(0 100%,6% 40%,14% 55%,22% 20%,31% 45%,40% 30%,52% 60%,63% 25%,74% 50%,86% 35%,100% 70%,100% 100%)}
+.tower{position:absolute;bottom:52%;width:5%;background:#eef4f8;border:.5vmin solid #9fb7c6}
+.title{position:absolute;left:0;right:0;top:6%;text-align:center;font:400 9.5vmin 'Lilita One',sans-serif;color:#e0403c;text-shadow:0 .8vmin 0 #fff,0 1.2vmin 0 #0003;letter-spacing:.3vmin}
+.sub{position:absolute;left:0;right:0;top:19%;text-align:center;font-weight:900;font-size:3.6vmin;color:#14202b}
+.shells{position:absolute;left:0;right:0;top:56%;text-align:center;font-size:12vmin;line-height:1;filter:drop-shadow(0 1vmin 0 #0004)}
+.n{position:absolute;left:0;right:0;top:69%;text-align:center;font:400 15vmin 'Lilita One',sans-serif;text-shadow:0 1vmin 0 #0005}
+.n small{font-size:6vmin}
+.bonus{position:absolute;right:6%;top:58%;transform:rotate(10deg);background:#ffc83d;color:#14202b;font-weight:900;font-size:4vmin;padding:1.2vmin 2.4vmin;border-radius:2vmin;box-shadow:0 .8vmin 0 #0004}
+.price{position:absolute;left:0;right:0;bottom:4%;text-align:center}
+.price span{display:inline-block;background:#e0403c;font-weight:900;font-size:6vmin;padding:1.4vmin 4vmin;border-radius:3vmin;box-shadow:0 .9vmin 0 #0004}
+.brand{position:absolute;left:4%;bottom:4.5%;font-weight:900;font-size:2.8vmin;opacity:.9}
+</style>
+</head>
+<body>
+<div class="sq">
+  <div class="sun"></div>
+  <div class="tower" style="left:30%;height:13%"></div><div class="tower" style="left:37%;height:18%"></div><div class="tower" style="left:44%;height:11%"></div><div class="tower" style="left:62%;height:15%"></div>
+  <div class="island"></div>
+  <div class="title">BATAM CRAFT</div>
+  <div class="sub">Paket Gonggong · Top Up</div>
+  <div class="shells" id="sh">🐚</div>
+  <div class="n" id="n">100 <small>gonggong</small></div>
+  <div class="bonus" id="b" hidden></div>
+  <div class="price"><span id="p">Rp5.000</span></div>
+  <div class="brand">@kenalbatam</div>
+</div>
+<script>
+const q = new URLSearchParams(location.search), g = +(q.get('g') || 100), b = +(q.get('b') || 0), rp = +(q.get('rp') || 5000);
+document.getElementById('n').firstChild.textContent = (g + b).toLocaleString('id-ID') + ' ';
+document.getElementById('p').textContent = 'Rp' + rp.toLocaleString('id-ID');
+document.getElementById('sh').textContent = '🐚'.repeat(Math.min(5, 1 + Math.round(Math.log2(g / 100 + 1))));
+if (b) { const e = document.getElementById('b'); e.hidden = false; e.textContent = '+' + b + ' BONUS'; }
+</script>
+</body>
+</html>
