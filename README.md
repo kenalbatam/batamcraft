@@ -1,16 +1,11 @@
 # Batam Craft
 
-Game jelajah **Kota Batam** di peta 3D asli, oleh [@kenalbatam](https://www.tiktok.com/@kenalbatam).
-Pilih Kak Nala atau Bang Tam, kumpulkan gonggong, jawab kuis, naik Trans Batam, ikut Perburuan 100 Gonggong, dan usir lanun.
+Game kotak-kotak **Kota Batam** oleh [@kenalbatam](https://www.tiktok.com/@kenalbatam): rebutan gonggong, beli kendaraan, naik Trans Batam, bangun rumah sendiri.
 
-## File
-- `index.html`: game (MapLibre GL + three.js)
-- `data.json`: titik halte, garis rute bus perkiraan, titik jalan untuk event, garis pantai peta mini
-- `models.json` + `models/*.glb`: model bangunan dari Batam City 3D
+- `index.html`: game (three.js), 1 blok = 2 meter
+- `terrain.json`: medan Kota Batam (garis pantai OpenStreetMap, bukit perkiraan)
+- `roads.json`: jalan utama (dijiplak dari peta jalan Batam, perkiraan)
+- `data.json`: halte & rute Trans Batam (perkiraan)
+- `peta3d.html`: versi lama di atas peta 3D OpenStreetMap
 
-## Sumber & lisensi
-- Peta & gedung: © kontributor OpenStreetMap (ODbL), tile OpenFreeMap / OpenMapTiles (CC BY 4.0)
-- Medan: Terrain Tiles (Mapzen, AWS Open Data)
-- Cuaca: Open-Meteo.com (CC BY 4.0)
-- Model bangunan: Batam City 3D (batam3dcity.online)
-- Rute bus Trans Batam di game adalah perkiraan, bukan rute resmi.
+Garis pantai © kontributor OpenStreetMap (ODbL). Rute bus dan bangunan kota adalah perkiraan; ikon Batam dibuat mirip aslinya.
