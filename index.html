@@ -254,7 +254,8 @@ function textTex(lines, w, h, bg, fg) { const c = document.createElement('canvas
   if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
   lines.forEach((l, i) => { g.font = `900 ${l[1]}px Nunito, sans-serif`; if (!bg) { g.lineWidth = l[1] / 6; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(l[0], w / 2, h * (i + .5) / lines.length); } g.fillText(l[0], w / 2, h * (i + .5) / lines.length); });
   return new THREE.CanvasTexture(c); }
-function signBoard(text, w = 40, col = '#14202b', fg = '#ffd76a') { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 5), new THREE.MeshBasicMaterial({ map: textTex([[text, 80]], 1024, 205, col, fg), side: THREE.DoubleSide })); return m; }
+function signBoard(text, w = 40, col = '#14202b', fg = '#ffd76a') { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: textTex([[text, 80]], 1024, 205, col, fg) });
+  const a = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 5), mat), b = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 5), mat); a.position.z = .05; b.rotation.y = Math.PI; b.position.z = -.05; g.add(a, b); return g; }
 
 /* ---------------- bangunan ikon ---------------- */
 const MAT = c => new THREE.MeshLambertMaterial({ color: c });
