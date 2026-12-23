@@ -256,6 +256,8 @@ const OSMB = await (async () => { const t = (await fetch('osm/bld.txt?v=7').then
   const n = vu(), o = { n, x: new Int32Array(n), z: new Int32Array(n), w: new Uint8Array(n), l: new Uint8Array(n), a: new Uint8Array(n), lv: new Uint8Array(n), t: new Uint8Array(n) }; let px = 0, pz = 0;
   for (let k = 0; k < n; k++) { px += vz(); pz += vz(); o.x[k] = px; o.z[k] = pz; o.w[k] = vu(); o.l[k] = vu(); o.a[k] = b[i++]; o.lv[k] = b[i++]; o.t[k] = b[i++]; } return o; })();
 const ROADS = RJ.roads;
+/* gambar 2D (aspal, peta, wajah) disimpan di memori biasa, supaya tidak jadi hitam saat HP membuang memori grafis */
+{ const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return gc.call(this, t, t === '2d' ? Object.assign({ willReadFrequently: true }, o) : o); }; }
 /* ================= MESIN DUNIA: Kota Batam, 1 blok = 2 meter ================= */
 const BPM = 0.5, MPD = 111320, SEA = 40, H = 200, CS = 32, CB = CS + 2;
 const T = TER; const GW = T.W, GD = T.D;
