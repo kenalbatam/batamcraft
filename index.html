@@ -747,6 +747,12 @@ function addStrip(pts, hw) { if (pts.length < 2) return; pts = seat(pts, hw); DE
 function decksAt(x, z, margin = 0) { const L = DH.get(rkey(Math.floor(x / RC), Math.floor(z / RC))), out = []; if (!L) return out;
   for (const s of L) { const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.l2)); if (Math.hypot(x - s.ax - s.dx * t, z - s.az - s.dz * t) <= s.hw - margin) out.push(s.ay + s.dy * t); } return out; }
 /* lantai tertinggi dalam rentang [lo, hi] */
+function laneAt(x, z, y, h) { let best = null, bd = .72;   // arah lajur yang paling searah dengan kendaraan (selisih < 44 derajat)
+  const fx = Math.sin(h), fz = Math.cos(h), take = (ax, az, dx, dz, hw) => { const l2 = dx * dx + dz * dz; if (l2 < .04) return; const l = Math.sqrt(l2); let c = (fx * dx + fz * dz) / l; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), px = ax + dx * t - x, pz = az + dz * t - z, d = Math.hypot(px, pz); if (d > hw + 2 || Math.abs(c) <= bd) return;
+    bd = Math.abs(c); const s = c < 0 ? -1 : 1; best = { h: Math.atan2(dx * s, dz * s), px, pz, d, hw }; };
+  if (deckIn(x, z, y - 1.5, y + 1.5) != null) { for (const s of DH.get(rkey(Math.floor(x / RC), Math.floor(z / RC))) || []) take(s.ax, s.az, s.dx, s.dz, s.hw); }
+  else for (const r of roadsAt(x, z)) take(r.s.ax, r.s.az, r.s.bx - r.s.ax, r.s.bz - r.s.az, r.s.hw);
+  return best; }
 function deckIn(x, z, lo, hi, margin = 0) { let best = null; for (const h of decksAt(x, z, margin)) if (h >= lo && h <= hi && (best == null || h > best)) best = h; return best; }
 const deckSolid = (x, y, z) => decksAt(x, z).some(h => y < h && y > h - 1);
 const landTop = (x, z) => isWater(x, z) ? SEA + 3 : groundY(Math.floor(x), Math.floor(z)) + 1;
@@ -969,25 +975,46 @@ function vehHits(type, x, y, z, h) { const [w, l] = VSIZE[type], land = VEH[type
     if (land) { const b = Math.floor(y + .2); if (solid(qx, b + 1, qz) || solid(qx, b + 2, qz) || (isWater(qx, qz) && !solid(qx, b - 1, qz) && !solid(qx, b, qz) && deckIn(qx, qz, y - 1.5, y + 1.5) == null)) n++; }
     else if (!isWater(qx, qz) || solid(qx, SEA, qz) || solid(qx, SEA + 1, qz)) n++; }
   return n; }
-function stepVehicle(dt, mx, mz) { const V = RIDE.veh, spec = VEH[V.type], thr = -mz, steer = mx;
-  const target = thr * (V.out ? (spec.land ? 2.2 : 1.6) : spec.sp * (fxOn('lari') ? 1.35 : 1)) * (thr < 0 ? .4 : 1); V.speed += (target - V.speed) * Math.min(1, dt * (Math.abs(target) > Math.abs(V.speed) ? 1.6 : 2.4));
-  const h2 = V.h - steer * dt * (1.2 + Math.min(1.6, Math.abs(V.speed) / 8)) * Math.sign(V.speed || 1);
+const angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+/* jarak kosong di depan pada arah h */
+function clearAhead(V, h, len) { let y = V.y; for (let k = 1.5; k <= len; k += 1) { const x = V.x + Math.sin(h) * k, z = V.z + Math.cos(h) * k; if (VEH[V.type].land) { const d = deckIn(x, z, y - 1.5, y + 1.3, .6); y = d != null ? d : topAt(x, z, y + 1.3) + 1; } if (vehHits(V.type, x, y, z, h) > 0) return k - 1.5; } return len; }
+function stepVehicle(dt, mx, mz) { const V = RIDE.veh, spec = VEH[V.type];
+  /* gas: joystick didorong ke arah mana pun kecuali ke bawah; tarik ke bawah = rem lalu mundur */
+  const thr = mz > .55 ? -mz : Math.min(1, Math.hypot(mx, mz));
+  const steer = Math.abs(mx) < .2 ? 0 : Math.sign(mx) * ((Math.abs(mx) - .2) / .8) ** 1.6;
+  const top = spec.sp * .85 * (fxOn('lari') ? 1.35 : 1) * (1 - .3 * Math.abs(steer));
+  const target = thr * (V.out ? (spec.land ? 2.2 : 1.6) : top) * (thr < 0 ? .3 : 1); V.speed += (target - V.speed) * Math.min(1, dt * (Math.abs(target) > Math.abs(V.speed) ? 1.4 : 3));
+  const moving = Math.min(1, Math.abs(V.speed) / 3);
+  let h2 = V.h - steer * dt * 1.7 * moving * Math.sign(V.speed || 1);
+  if (thr > .2) {
+    const L = spec.land && Math.abs(steer) < .5 ? laneAt(V.x, V.z, V.y, h2) : null;
+    if (L) { let want = L.h; if (L.d > L.hw * .7) want -= Math.max(-.35, Math.min(.35, angd(want, Math.atan2(L.px, L.pz)) * .35));   // ikut arah jalan, jangan keluar aspal
+      h2 += angd(want, h2) * Math.min(1, dt * 2.6); }
+    /* bantuan hindar: belok halus ke celah kosong sebelum menabrak */
+    const len = Math.max(5, Math.abs(V.speed) * .7), free = clearAhead(V, h2, len);
+    if (free < len) { let best = h2, bf = free; for (const o of [.25, -.25, .5, -.5, .8, -.8, 1.15, -1.15, 1.55, -1.55]) { const f = clearAhead(V, h2 + o, len); if (f > bf + 1) { bf = f; best = h2 + o; } if (f >= len) break; }
+      h2 += angd(best, h2) * Math.min(1, dt * 7); if (bf < len * .6) V.speed = Math.min(V.speed, Math.max(4, top * bf / len)); } }
   let now = vehHits(V.type, V.x, V.y, V.z, V.h); if (vehHits(V.type, V.x, V.y, V.z, h2) <= now) { V.h = h2; now = vehHits(V.type, V.x, V.y, V.z, V.h); }
   const n = Math.max(1, Math.ceil(Math.abs(V.speed) * dt / .35)), h = dt / n;
   for (let i = 0; i < n; i++) { const nx = V.x + Math.sin(V.h) * V.speed * h, nz = V.z + Math.cos(V.h) * V.speed * h, next = vehHits(V.type, nx, V.y, nz, V.h), dd = dynDepth(nx, nz, VSIZE[V.type][0]);
-    if (next > now || (dd > 0 && dd > dynDepth(V.x, V.z, VSIZE[V.type][0])) || nx < 2 || nz < 2 || nx > WB - 2 || nz > DB - 2) { if (Math.abs(V.speed) > 8) { flash('Brak! Hati-hati di jalan.'); beep([140], 'sawtooth'); } V.speed *= -.25; break; }
+    if (next > now || (dd > 0 && dd > dynDepth(V.x, V.z, VSIZE[V.type][0])) || nx < 2 || nz < 2 || nx > WB - 2 || nz > DB - 2) { if (Math.abs(V.speed) > 9) beep([140], 'sawtooth'); V.speed *= -.15; break; }
     let gy = 0; if (spec.land) { const d = deckIn(nx, nz, V.y - 1.5, V.y + 1.3, .6), on = deckIn(V.x, V.z, V.y - .6, V.y + .6) != null; gy = d != null ? d : topAt(nx, nz, V.y + 1.3) + 1;
       if ((d == null && on && gy < V.y - 1.2) || decksAt(nx, nz).some(k => k > V.y + 1.3 && k - 1 < V.y + 1.8)) { V.speed *= -.25; break; } }
     V.x = nx; V.z = nz; now = next;
     if (spec.land) { V.y += (gy - V.y) * Math.min(1, h * (gy < V.y ? 8 : 16)); } }
   if (!spec.land) V.y = SEA + .45 + Math.sin(performance.now() / 400) * .08;
+  /* macet (gas ditekan tapi tidak maju): putar ke arah paling lega, kalau buntu pindah ke jalan terdekat */
+  V.win = (V.win || 0) + dt; if (V.win > .9) { if (thr > .3 && V.lx != null && Math.hypot(V.x - V.lx, V.z - V.lz) < 2) { let best = null, bf = 4; for (let k = 1; k <= 16; k++) { const h = V.h + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, f = clearAhead(V, h, 14); if (f > bf + .5) { bf = f; best = h; } if (f >= 14) break; }
+      if (best != null) { V.h = best; V.speed = 4; } else if (spec.land) { let ok = null; for (let r = 3; r < 30 && !ok; r += 2) for (let a = 0; a < 6.28 && !ok; a += .4) { const qx = V.x + Math.cos(a) * r, qz = V.z + Math.sin(a) * r, qy = topAt(qx, qz, V.y + 3) + 1; if (isWater(qx, qz) || !roadAt(qx, qz)) continue; for (let h = 0; h < 6.28; h += .5) if (!vehHits(V.type, qx, qy, qz, h) && clearAhead({ type: V.type, x: qx, y: qy, z: qz }, h, 14) >= 10) { ok = [qx, qy, qz, h]; break; } } if (ok) { [V.x, V.y, V.z, V.h] = ok; V.speed = 4; } } }
+    V.win = 0; V.lx = V.x; V.lz = V.z; }
   P.x = V.x; P.z = V.z; P.y = V.y + .6; V.m.position.set(V.x, V.y, V.z); V.m.rotation.y = V.h; }
 function summon(type) { const spec = VEH[type]; let x = P.x + Math.sin(P.yaw + Math.PI) * 3, z = P.z + Math.cos(P.yaw + Math.PI) * 3;
   if (!spec.land) { let found = null; for (let r = 2; r < 30 && !found; r += 2) for (let a = 0; a < 6.28; a += .5) { const qx = P.x + Math.cos(a) * r, qz = P.z + Math.sin(a) * r; if (isWater(qx, qz) && !solid(qx, SEA, qz)) { found = [qx, qz]; break; } }
     if (!found) { flash('Perahu hanya bisa dipanggil di dekat laut.'); return; } [x, z] = found; }
   let v = PARKED.find(p => p.type === type); if (!v) { v = { type, m: vehModel(type), x, z, y: 0, h: P.yaw + Math.PI, speed: 0 }; PARKED.push(v); }
-  v.h = P.yaw + Math.PI; if (spec.land) { let ok = null; for (let r = 0; r < 12 && !ok; r += 1.5) for (let a = 0; a < 6.28 && !ok; a += .7) { const qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r, qy = topAt(qx, qz, P.y + 2) + 1; if (!isWater(qx, qz) && !vehHits(type, qx, qy, qz, v.h)) ok = [qx, qz]; } if (ok) [x, z] = ok; } v.x = x; v.z = z; v.y = spec.land ? topAt(x, z, P.y + 3) + 1 : SEA + .45; v.m.position.set(v.x, v.y, v.z); v.m.rotation.y = v.h; $('garage').style.display = 'none'; enterVeh(v); }
-function enterVeh(v) { if (RIDE.bus) return; RIDE.veh = v; v.speed = 0; flash('Naik ' + VEH[v.type].n + '. Joystick maju untuk gas, kiri-kanan untuk belok.'); }
+  v.h = P.yaw + Math.PI; if (spec.land) { let ok = null; for (let r = 0; r < 30 && !ok; r += 1.5) for (let a = 0; a < 6.28 && !ok; a += .7) { const qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r, qy = topAt(qx, qz, P.y + 2) + 1; if (!isWater(qx, qz) && !vehHits(type, qx, qy, qz, v.h)) ok = [qx, qz]; } if (ok) [x, z] = ok; } v.x = x; v.z = z; v.y = spec.land ? topAt(x, z, P.y + 3) + 1 : SEA + .45;
+  if (spec.land) { let bf = clearAhead(v, v.h, 24); const h0 = v.h; for (let k = 1; k <= 16 && bf < 24; k++) { const h = h0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, f = clearAhead(v, h, 24); if (f > bf + 2) { bf = f; v.h = h; } } P.yaw = v.h + Math.PI; } v.m.position.set(v.x, v.y, v.z); v.m.rotation.y = v.h; $('garage').style.display = 'none'; enterVeh(v); }
+function enterVeh(v) { if (RIDE.bus) return; RIDE.veh = v; v.speed = 0; flash('Naik ' + VEH[v.type].n + '. Dorong joystick ke atas untuk gas, geser sedikit untuk belok, tarik ke bawah untuk mundur.'); }
 function exitVeh() { const v = RIDE.veh; if (!v) return; RIDE.veh = null; P.x = v.x + Math.cos(v.h) * 2; P.z = v.z - Math.sin(v.h) * 2; P.y = Math.max(topAt(P.x, P.z, v.y + 3) + 1.1, VEH[v.type].land ? 0 : SEA + .2); if (decksAt(v.x, v.z).length) { const d = deckIn(P.x, P.z, v.y - 1.5, v.y + 1.5, .45); if (d == null) { P.x = v.x; P.z = v.z; P.y = v.y + .05; } else P.y = d; } P.vx = P.vz = P.vy = 0; flash('Turun dari ' + VEH[v.type].n); }
 
 /* ---------- bensin & SPBU ---------- */
@@ -1304,7 +1331,10 @@ function collectGong(it) { PW.combo = PW.comboT > 0 ? PW.combo + 1 : 1; PW.combo
 function pupIcon(t) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = PUP[t];
   g.fillStyle = d.col; g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.fill(); g.stroke(); g.font = '68px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.ic, 64, 70); return new THREE.CanvasTexture(c); }
 const PUPTEX = {};
-const freeAt = (x, z) => { if (isWater(x, z) || x < 4 || z < 4 || x > WB - 4 || z > DB - 4 || !chunkOf(x, z)) return null; const g = groundY(x, z); for (const y of [g + 1, g + 2]) if (!collide(x, y + .05, z) && solid(x, y - 1, z)) return y; return null; };
+/* titik mendarat: di bawah langit terbuka (bukan di dalam gedung) dan bisa berjalan keluar */
+const openAround = (x, y, z) => { let n = 0; for (let a = 0; a < 8; a++) { let h = y, k = 1; for (; k <= 14; k++) { const qx = x + Math.cos(a * Math.PI / 4) * k * .8, qz = z + Math.sin(a * Math.PI / 4) * k * .8; if (collide(qx, h + .05, qz)) { if (collide(qx, h + 1.1, qz)) break; h += 1.05; } while (h > y - 3 && !solid(qx, h - .5, qz)) h -= 1; } if (k > 14) n++; } return n >= 3; };
+const skyFree = (x, y, z) => { for (let q = Math.floor(y) + 2; q < Math.min(H, y + 45); q++) if (solid(x, q, z)) return false; return !decksAt(x, z).some(d => d > y + .5); };
+const freeAt = (x, z) => { if (isWater(x, z) || x < 4 || z < 4 || x > WB - 4 || z > DB - 4 || !chunkOf(x, z)) return null; const g = groundY(x, z); for (const y of [g + 1, g + 2]) if (!collide(x, y + .05, z) && solid(x, y - 1, z) && skyFree(x, y, z) && openAround(x, y, z)) return y; return null; };
 /* titik kosong di dekat (x,z); diutamakan di jalan */
 function findSpot(x, z, rmin, rmax) { for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, d = rmin + Math.random() * (rmax - rmin), qx = Math.floor(x + Math.cos(a) * d) + .5, qz = Math.floor(z + Math.sin(a) * d) + .5;
       if (!pass && !roadAt(qx, qz)) continue; const y = freeAt(qx, qz); if (y != null) return [qx, y, qz]; } return null; }
@@ -1344,7 +1374,7 @@ function openWarp() { if (!PW.warp) { flash('Belum punya Ramuan Pindah. Cari yan
   warpList.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = (i + 1) + '. ' + s.n; b.onclick = () => doWarp(s); box.appendChild(b); }); $('warpm').style.display = 'flex'; }
 function doWarp(s) { $('warpm').style.display = 'none'; if (!PW.warp) return; if (RIDE.veh) exitVeh(); RIDE.bus = null;
   for (let i = 0; i < 6; i++) streamChunks(s.x, s.z, 250);
-  const at = findSpot(s.x, s.z, 0, 30) || findSpot(s.x, s.z, 30, 90); if (!at) { flash('Spot itu tidak bisa didatangi, pilih yang lain.'); return; }
+  const at = findSpot(s.x, s.z, 0, 30) || findSpot(s.x, s.z, 30, 90) || findSpot(s.x, s.z, 90, 200); if (!at) { flash('Spot itu tidak bisa didatangi, pilih yang lain.'); return; }
   PW.warp--; store.set('warp', PW.warp); [P.x, P.y, P.z] = at; P.vx = P.vy = P.vz = 0; CAM.reset = true; for (const p of [...PW.list]) removePup(p); PW.next = 1;
   banner('🌀', 'PINDAH!', s.n.replace(/^\S+ /, ''), PUP.pindah.col); beep([880, 660, 990, 1320], 'sine'); }
 $('warp').onclick = openWarp; $('warpx').onclick = () => $('warpm').style.display = 'none';
