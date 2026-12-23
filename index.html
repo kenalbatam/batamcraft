@@ -471,7 +471,7 @@ function genChunk(ccx, ccz) {
     if (palm) { for (const [a, c] of [[1, 0], [2, 0], [-1, 0], [-2, 0], [0, 1], [0, 2], [0, -1], [0, -2], [0, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const xx = lx + a, zz = lz + c; if (xx >= 0 && zz >= 0 && xx < CB && zz < CB) A[I(xx, g + tr + (Math.abs(a) + Math.abs(c) > 1 ? 0 : 1), zz)] = 6; } }
     else for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) for (let b = -1; b <= 2; b++) { const xx = lx + a, zz = lz + c; if (xx < 0 || zz < 0 || xx >= CB || zz >= CB || a * a + c * c + b * b > 6) continue; const k = I(xx, g + tr + b, zz); if (!A[k]) A[k] = 6; } }
   // ruang di atas lantai jembatan selalu kosong: tanjakan tidak tertimbun tanah, pohon atau gedung
-  for (let lz = 0; lz < CB; lz++) for (let lx = 0; lx < CB; lx++) for (const h of decksAt(ox + lx + .5, oz + lz + .5, -.7)) for (let y = Math.max(1, Math.floor(h + .01)); y < h + 4 && y < H; y++) A[I(lx, y, lz)] = 0;
+  for (let lz = 0; lz < CB; lz++) for (let lx = 0; lx < CB; lx++) for (const h of decksAt(ox + lx + .5, oz + lz + .5, -.7)) for (let y = Math.max(1, Math.floor(h + .01)); y < h + 11 && y < H; y++) { const b = A[I(lx, y, lz)]; if (y < h + 4 || b === 5 || b === 6 || b === 33) A[I(lx, y, lz)] = 0; }
   let dug = false; for (const [k, b] of EDITS) { const [x, y, z] = k.split(',').map(Number); if (x >= ox && x < ox + CB && z >= oz && z < oz + CB && y > 0 && y < H) { A[I(x - ox, y, z - oz)] = b; if (!b) dug = true; } }
   return { A, G, ox, oz, dug };
 }
@@ -509,7 +509,7 @@ function roadOverlay(C) { const { A, G, ox, oz } = C, x0 = ox + 1, z0 = oz + 1, 
     for (const i of L) { const s = SEGS[i], dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (s.len * s.len))), d = Math.hypot(x - s.ax - dx * t, z - s.az - dz * t), h = s.ha + (s.hb - s.ha) * t;
       if (d > s.hw + 2.4 || Math.abs(h) >= .5) continue; const score = d - s.hw + (Math.abs(h) < .5 ? -.5 : 0); if (score < bd) { bd = score; best = Math.round(h); } }
     if (best == null) continue; for (const hh of [best, 0]) { const y = g + hh; if (y > 1 && A[(y * CB + lz) * CB + lx] && !A[((y + 1) * CB + lz) * CB + lx]) { HT[lz * CB + lx] = y; break; } } }
-  for (let lz = 1; lz <= CS; lz++) for (let lx = 1; lx <= CS; lx++) { const x = ox + lx, z = oz + lz, g = HT[lz * CB + lx]; if (g < 0) continue;
+  for (let lz = 1; lz <= CS; lz++) for (let lx = 1; lx <= CS; lx++) { const x = ox + lx, z = oz + lz, g = HT[lz * CB + lx]; if (g < 0 || decksAt(x + .5, z + .5, -.3).length) continue;
     const y = g + 1.02, u0 = (lx - 1) / CS, u1 = lx / CS, v0 = 1 - (lz - 1) / CS, v1 = 1 - lz / CS;
     pos.push(x, y, z, x, y, z + 1, x + 1, y, z + 1, x, y, z, x + 1, y, z + 1, x + 1, y, z); uv.push(u0, v0, u0, v1, u1, v1, u0, v0, u1, v1, u1, v0);
     /* tanjakan: sisi tegak anak tangga ikut dilapisi aspal supaya tidak seperti tembok */
@@ -731,7 +731,14 @@ for (const h of HALTES) { const L = new Build(), y = groundY(h.x + 6, h.z) + 1, 
 
 /* ---------- jembatan & flyover: lantai miring mulus (bukan balok), berpagar ---------- */
 const DECKS = [], DH = new Map();
-function addStrip(pts, hw) { if (pts.length < 2) return; DECKS.push({ pts, hw });
+/* dudukkan lantai di atas tanah tertinggi selebar jalan, lalu landaikan, supaya tanah tidak menembus */
+function seat(pts, hw) { const out = pts.map(p => p.slice());
+  out.forEach((p, i) => { const a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+    for (let w = -hw - .7; w <= hw + .7; w += .9) for (let s = -2; s <= 2; s++) { const x = p[0] - uz * w + ux * s, z = p[1] + ux * w + uz * s; if (!isWater(x, z)) p[2] = Math.max(p[2], groundY(Math.floor(x), Math.floor(z)) + 1.08); } });
+  const step = (i, j) => { const d = Math.hypot(out[i][0] - out[j][0], out[i][1] - out[j][1]); out[i][2] = Math.max(out[i][2], out[j][2] - d * .42); };
+  for (let i = 1; i < out.length; i++) step(i, i - 1); for (let i = out.length - 2; i >= 0; i--) step(i, i + 1);
+  return out; }
+function addStrip(pts, hw) { if (pts.length < 2) return; pts = seat(pts, hw); DECKS.push({ pts, hw });
   for (let i = 0; i + 1 < pts.length; i++) { const [ax, az, ay] = pts[i], [bx, bz, by] = pts[i + 1], l2 = (bx - ax) ** 2 + (bz - az) ** 2; if (l2 < .04) continue; const s = { ax, az, ay, dx: bx - ax, dz: bz - az, dy: by - ay, l2, hw };
     for (let cx = Math.floor((Math.min(ax, bx) - hw - 2) / RC); cx <= Math.floor((Math.max(ax, bx) + hw + 2) / RC); cx++) for (let cz = Math.floor((Math.min(az, bz) - hw - 2) / RC); cz <= Math.floor((Math.max(az, bz) + hw + 2) / RC); cz++) { const k = rkey(cx, cz); if (!DH.has(k)) DH.set(k, []); DH.get(k).push(s); } } }
 /* tinggi semua lantai jembatan yang menutupi titik ini; margin = jarak aman dari pagar */
@@ -768,12 +775,12 @@ function buildDecks() { const cv = document.createElement('canvas'); cv.width = 
   const paint = (col, a, b, c, d) => { quad(sp, a, b, c, d); const k = new THREE.Color(col); for (let i = 0; i < 6; i++) sc.push(k.r, k.g, k.b); };
   for (const d of DECKS) { let dist = 0; const P = d.pts, side = i => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l * d.hw, (b[0] - a[0]) / l * d.hw]; };
     for (let i = 0; i + 1 < P.length; i++) { const [ax, az, ay] = P[i], [bx, bz, by] = P[i + 1], [anx, anz] = side(i), [bnx, bnz] = side(i + 1), len = Math.hypot(bx - ax, bz - az), v0 = dist / 8, v1 = (dist + len) / 8; dist += len;
-      const L0 = [ax + anx, ay, az + anz], R0 = [ax - anx, ay, az - anz], L1 = [bx + bnx, by, bz + bnz], R1 = [bx - bnx, by, bz - bnz], dn = (p, h) => [p[0], p[1] - h, p[2]], up = (p, h) => [p[0], p[1] + h, p[2]];
+      const low = ay - landTop(ax, az) < .9 && by - landTop(bx, bz) < .9 && !isWater(ax, az) && !isWater(bx, bz), L0 = [ax + anx, ay, az + anz], R0 = [ax - anx, ay, az - anz], L1 = [bx + bnx, by, bz + bnz], R1 = [bx - bnx, by, bz - bnz], dn = (p, h) => [p[0], p[1] - h, p[2]], up = (p, h) => [p[0], p[1] + h, p[2]];
       quad(tp, L0, R0, R1, L1); tu.push(0, v0, 1, v0, 1, v1, 0, v0, 1, v1, 0, v1);
       paint(0x9a958a, dn(L0, 1), dn(R0, 1), dn(R1, 1), dn(L1, 1));
-      for (const [p, q] of [[L0, L1], [R0, R1]]) { paint(0xcbc6ba, dn(p, 1), dn(q, 1), q, p); paint(i % 2 ? 0xd23a33 : 0xf3f1ea, up(p, .55), up(q, .55), up(q, .95), up(p, .95)); paint(0x8d887e, p, p, up(p, .6), up(p, .6)); paint(0x8d887e, [p[0], p[1], p[2]], [p[0] + (q[0] - p[0]) * .08, p[1] + (q[1] - p[1]) * .08, p[2] + (q[2] - p[2]) * .08], [p[0] + (q[0] - p[0]) * .08, p[1] + (q[1] - p[1]) * .08 + .6, p[2] + (q[2] - p[2]) * .08], up(p, .6)); } } }
+      for (const [p, q] of [[L0, L1], [R0, R1]]) { paint(0xcbc6ba, dn(p, 1), dn(q, 1), q, p); if (low) continue; paint(i % 2 ? 0xd23a33 : 0xf3f1ea, up(p, .55), up(q, .55), up(q, .95), up(p, .95)); paint(0x8d887e, p, p, up(p, .6), up(p, .6)); paint(0x8d887e, [p[0], p[1], p[2]], [p[0] + (q[0] - p[0]) * .08, p[1] + (q[1] - p[1]) * .08, p[2] + (q[2] - p[2]) * .08], [p[0] + (q[0] - p[0]) * .08, p[1] + (q[1] - p[1]) * .08 + .6, p[2] + (q[2] - p[2]) * .08], up(p, .6)); } } }
   const geo = (p, extra, name, n) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute(name, new THREE.Float32BufferAttribute(extra, n)); return q; };
-  scene.add(new THREE.Mesh(geo(tp, tu, 'uv', 2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })), new THREE.Mesh(geo(sp, sc, 'color', 3), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))); }
+  scene.add(new THREE.Mesh(geo(tp, tu, 'uv', 2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })), new THREE.Mesh(geo(sp, sc, 'color', 3), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))); }
 
 /* ================= PERMAINAN ================= */
 const $ = id => document.getElementById(id);
