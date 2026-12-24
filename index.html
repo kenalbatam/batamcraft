@@ -1352,7 +1352,9 @@ function beep(notes, type = 'square') { if (PW.mute) return; try { AC = AC || ne
 let banT = 0;
 function banner(ic, title, sub, col) { const b = $('banner'); b.innerHTML = ''; const a = document.createElement('b'), s = document.createElement('span'); a.textContent = ic + ' ' + title; s.textContent = sub || ''; b.append(a, s); b.style.borderColor = col || '#f5a300'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); banT = 2.2; }
 function gain(v, label) { const x = fxOn('ganda') ? v * 2 : v; S.coins += x; S.today += x; PW.sesi += x; return x; }
-function collectGong(it) { PW.combo = PW.comboT > 0 ? PW.combo + 1 : 1; PW.comboT = 3.5; const v = gain(it.gold ? 10 : 1);
+/* kabari halaman Live yang membingkai game */
+function tellHost(bc, o) { if (window.parent !== window) window.parent.postMessage(Object.assign({ bc: bc }, o), '*'); }
+function collectGong(it) { PW.combo = PW.comboT > 0 ? PW.combo + 1 : 1; PW.comboT = 3.5; const v = gain(it.gold ? 10 : 1); tellHost('gong', { n: v });
   if (it.gold) { banner('✨', 'GONGGONG EMAS', '+' + v, '#ffc400'); beep([660, 880, 1320]); } else { flash('+' + v + ' 🐚' + (PW.combo > 2 ? '  ·  Kombo x' + PW.combo : ''), .9); beep([520 + Math.min(PW.combo, 12) * 45]); }
   if (PW.combo % 10 === 0) { const b = gain(5); banner('🔥', 'KOMBO x' + PW.combo, 'Bonus +' + b, '#ff6a00'); beep([520, 660, 780, 1040]); } save(); }
 function pupIcon(t) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = PUP[t];
@@ -1372,7 +1374,7 @@ function spawnPup() { const have = {}; for (const p of PW.list) have[p.t] = (hav
   const beam = new THREE.Mesh(new THREE.BoxGeometry(.3, 24, .3), new THREE.MeshBasicMaterial({ color: PUP[t].col, transparent: true, opacity: .45 })); scene.add(m, beam);
   PW.list.push({ t, x: at[0], y: at[1], z: at[2], left: t === 'super' ? 30 : 45, m, beam, s }); return true; }
 function removePup(p) { scene.remove(p.m, p.beam); p.m.material.dispose(); p.beam.geometry.dispose(); p.beam.material.dispose(); PW.list.splice(PW.list.indexOf(p), 1); }
-function takePup(p) { const d = PUP[p.t]; removePup(p);
+function takePup(p) { const d = PUP[p.t]; removePup(p); tellHost('pup', { k: p.t });
   if (p.t === 'super') { const v = gain(50); banner(d.ic, 'GONGGONG SUPER', '+' + v + ' gonggong!', d.col); beep([523, 659, 784, 1047, 1319], 'triangle'); }
   else { if (p.t === 'pindah') { PW.warp = Math.min(3, PW.warp + 1); store.set('warp', PW.warp); } else FX[p.t] = d.dur; banner(d.ic, d.n.toUpperCase(), d.say, d.col); beep([392, 587, 784, 988], 'triangle'); }
   save(); }
